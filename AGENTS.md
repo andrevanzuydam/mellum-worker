@@ -85,11 +85,8 @@ and evidence with dated corrections; never edit archived plans.
   `scripts/screen.sh <rung> <model-id>` is the measurement rig (direct, mediated:
   `tuned`, repeat 3, redispatch 5, effort-ramp, thinking off, **guards on**, the
   default prompt, the mediated tool set). The measured backend is the local
-  **llama.cpp** server on `127.0.0.1:8001` (`--model llamacpp/<model-id>`), not
-  oMLX. The oMLX install path and the scripts' oMLX defaults are being retired on
-  the `remove-omlx` branch; until it lands, a run passes `--provider llamacpp
-  --base-url http://127.0.0.1:8001/v1` explicitly, and `--mode plan` does not yet
-  work on llama.cpp (the delegate backend support is on that branch).
+  **llama.cpp** server on `127.0.0.1:8001` (`--model llamacpp/<model-id>`), the
+  ladder's default; `--mode plan` does not yet work on llama.cpp.
   `scripts/product.sh <rung>` is the shipped worker (`--mode mode`, guards and
   facts on). Both write to `runs/` (git-ignored) and want
   `ladder/scripts/watch_ladder.py` alongside; promote a kept run to
