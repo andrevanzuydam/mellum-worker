@@ -34,7 +34,8 @@ The AgentClinic family (`easy`, `medium`, `hard`, and Satyrn's `agentclinic-*`),
 |---|---|---|---|---|---|
 | 2026-11-28 | `runs/2026-11-28-teacher-v2` | 24 tools-train + 12 py-features-train + 6 satyrn-train (speed-probe removed before its sessions started) | 3 | as above, 4 parallel, deadline 1,200 s | 126 sessions run, 46 passed: tools-train 42/72, Satyrn 3/18, py-features-train 1/39 (the teacher lacks the new APIs); 05:08 |
 | 2026-11-28 | `runs/2026-11-28-takeover-b1` | 7 scratch-train (spec in `specs/` for all) | 3 | **take-over**: the student (sft-v3-u900, llama.cpp) runs until its first mistake, then Mellum (lab) answers in the same session (`r1d/takeover.ts`, profile `profile-r1d-takeover`); thinking on; 3 parallel | 21 runs; 19 taken over (2 never tripped a mistake point); 16 passed the hidden tests, 9 passed tests and quality checks (7 failed complexity or lint); 0 tool calls left inside thinking |
-| 2026-11-29 | `runs/2026-11-29-takeover-b2` | 7 scratch-train, spec location and wording rotated | 6 | take-over, as b1 | running |
+| 2026-11-29 | `runs/2026-11-29-takeover-b2` | 7 scratch-train, spec location and wording rotated | 6 | take-over, as b1 | 42 runs; 41 taken over; 12 passed tests and quality (sc-csv-dedupe and sc-safe-writer 0/6) |
+| 2026-11-29 | `runs/2026-11-29-takeover-edit-b1` | 105 edit-train exercises (inline, line, import, stub, find, rename) | 1 | take-over, `TAKEOVER_LOOKS=4` | 105 taken over (the student finished none itself); 94 passed tests and quality: find 15/20, import 18/19, inline 17/18, line 19/20, rename 7/7, stub 18/21 |
 | 2026-11-28 | `runs/2026-11-28-teacher-smoke` | py3.14-zstd-bytes | 1 | as above | plumbing check: 19 requests, 17 calls, 2 errors; task failed (API unknown to the teacher) |
 
 ## Data sets built from it
@@ -42,5 +43,7 @@ The AgentClinic family (`easy`, `medium`, `hard`, and Satyrn's `agentclinic-*`),
 | Set | Status | Notes |
 |---|---|---|
 | `data_takeover_b1` | current | the teacher's steps after each take-over, from the 9 runs that passed tests **and** quality, both modes: 356 train, 0 valid (9 runs, below the every-10th split); see its SOURCE.md |
+| `data_takeover_b2` | current | as b1, from batch 2's 12 strict passes: 392 train, 16 valid; see its SOURCE.md |
+| `data_takeover_edit_b1` | current | the teacher's steps on the 94 edit exercises that passed strictly: 1,786 train, 154 valid; edits are 13% of taught steps; see its SOURCE.md |
 | `data_sft_v2` | current | from teacher-v2, both thinking modes, 5,104 train / 734 valid; see its SOURCE.md |
 | `data_sft_v1` | **superseded** | tool results cut to 400 + 200 characters, unlike inference: 31% of examples act on a result seen only in part; also mostly AgentClinic (2,865 of 3,208), now held out |
