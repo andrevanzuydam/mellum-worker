@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "markdown", "from": "tt-md-table", "file": "mdtable.py", "mutation": "line 38: 3 -> 4"}

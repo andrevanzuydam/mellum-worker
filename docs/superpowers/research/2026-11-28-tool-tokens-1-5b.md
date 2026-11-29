@@ -49,6 +49,16 @@ expected) before the fix.
 
 ## Log
 
+- 2026-11-29: the student does not edit even where it was taught to. sft-v3-u900 alone (thinking off, the take-over
+  batch's remedies, n=1) on 4 tools-train editing tasks it trained on (Mellum solved all 24 of them 3 times in
+  teacher-v2): 0 edit or write calls in all 4, while tool calls ran to 26, 34, 46 and 180+. It found the right file
+  in each, then read it again and again; on one it sent the same malformed `python -c` 13 times and closed with
+  "All requirements implemented." So the gap is acting at all, not "create versus find" (theory: in long teacher
+  runs the one edit is a small share of each run's steps, so reading is what the student copied). Response:
+  `suites/edit-train`, 38 short exercises: a tools-train task's finished code with one comparison, number, sign
+  or `and`/`or` changed, kept only where the task's grader goes green to red, with the failing test visible in
+  `tests/`; a short loop of run, read, edit, rerun. Generated (5 tests, shown red first), agnostic. Leads, not rates.
+
 - 2026-11-28: why the Easy screens fail, checked against the teacher data (126 teacher-v2 runs). The teacher's
   first file change is an edit of existing code in 100 runs and a new file in 16; write is 4% of its 3,677 calls;
   after a read of a missing file (25 times) it searched or read again, and never wrote that file. The student
