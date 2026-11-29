@@ -47,3 +47,9 @@ The AgentClinic family (`easy`, `medium`, `hard`, and Satyrn's `agentclinic-*`),
 | `data_takeover_edit_b1` | current | the teacher's steps on the 94 edit exercises that passed strictly: 1,786 train, 154 valid; edits are 13% of taught steps; see its SOURCE.md |
 | `data_sft_v2` | current | from teacher-v2, both thinking modes, 5,104 train / 734 valid; see its SOURCE.md |
 | `data_sft_v1` | **superseded** | tool results cut to 400 + 200 characters, unlike inference: 31% of examples act on a result seen only in part; also mostly AgentClinic (2,865 of 3,208), now held out |
+
+## Training runs on these sets
+
+| Date | Adapters | Start | Data | Settings | Result |
+|---|---|---|---|---|---|
+| 2026-11-29 | `adapters_r1d_takeover_t1` | `adapters_r1d_sft_v2_rest/0900` | `data_takeover_edit_b1` + `data_takeover_b1` + `data_takeover_b2` + 1,000 rows of `data_sft_v2` (replay) | `--repeat-calls edit,write --repeat-times 3` (applies to the replay rows too); 4,704 rows, 23.4M tokens; rank 8, lr 1e-4, accum 4; script `out/r1d-takeover-t1.sh` (local, not committed) | running; update 0: val loss 0.636, marker rate 38/38 |

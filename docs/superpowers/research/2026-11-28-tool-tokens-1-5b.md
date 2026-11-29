@@ -49,6 +49,15 @@ expected) before the fix.
 
 ## Log
 
+- 2026-11-29: take-over data for the edit lesson. Batch 2 (7 `scratch-train` tasks x 6, spec location and
+  wording rotated) passed 12 of 42 strictly. The 105 edit exercises passed 94 strictly, and the teacher took
+  over all 105: the student finished no edit on its own, even with 4 looks allowed. Measured: of the teacher's
+  970 taught steps on edit exercises, 13% start with an edit; bash is 41% and read 34%. So the edit is a small
+  share of the steps even when the task is an edit. The trainer now mixes sets (`--data dir@N`) and repeats
+  rows whose first call is named (`--repeat-calls edit,write --repeat-times 3`), so edit steps weigh three times.
+  Training `adapters_r1d_takeover_t1` started from update 900 (see `r1d/DISTILL.md`). Theory, not yet
+  measured: weighted edit steps will make the student start an edit by itself. The check is the same 4-task
+  edit check, then the Easy screens.
 - 2026-11-29: the student does not edit even where it was taught to. sft-v3-u900 alone (thinking off, the take-over
   batch's remedies, n=1) on 4 tools-train editing tasks it trained on (Mellum solved all 24 of them 3 times in
   teacher-v2): 0 edit or write calls in all 4, while tool calls ran to 26, 34, 46 and 180+. It found the right file

@@ -65,6 +65,27 @@ def pick_examples(rows, seed, start, count):
     return rows[start:start + count] if count else rows[start:]
 
 
+def split_source(spec):
+    """"dir@N" -> (dir, N): take N rows of that set (sampled with the run's seed); a bare "dir" -> (dir, 0), all."""
+    path, _, n = spec.partition("@")
+    return path, int(n) if n else 0
+
+
+def first_call(completion):
+    """The name of the first tool the completion calls, or None when it only writes text."""
+    _, sep, rest = completion.partition("<｜tool▁sep｜>")
+    return rest.split("\n", 1)[0].strip() or None if sep else None
+
+
+def repeat_calls(rows, names, times):
+    """rows, with each row whose first call is in `names` present `times` times in all: weights those steps up."""
+    out = list(rows)
+    for r in rows:
+        if first_call(r["completion"]) in names:
+            out += [r] * (times - 1)
+    return out
+
+
 def marker_hits(logits, targets, marker=MARKER):
     """(positions where the model ranks `marker` first, positions whose target is `marker`)."""
     at = targets == marker
@@ -82,7 +103,10 @@ def main():
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
-    ap.add_argument("--data", required=True)
+    ap.add_argument("--data", action="append", required=True,
+                    help="a pair set; repeat to mix several; dir@N takes N rows of it, sampled with --seed")
+    ap.add_argument("--repeat-calls", default="", help="comma list of tools, e.g. edit,write: weight steps that call them")
+    ap.add_argument("--repeat-times", type=int, default=1, help="how many times in all each such training row appears")
     ap.add_argument("--out", required=True)
     ap.add_argument("--examples", type=int, default=0, help="train on this many (0 = all), sampled with seed 0")
     ap.add_argument("--rank", type=int, default=8)
@@ -134,7 +158,13 @@ def main():
         c = tok.encode(row["completion"], add_special_tokens=False).ids
         return mx.array(p + c), len(p)
 
-    train, valid = read_pairs(a.data, "train"), read_pairs(a.data, "valid")
+    train, valid = [], []
+    for spec in a.data:
+        path, n = split_source(spec)
+        train += pick_examples(read_pairs(path, "train"), a.seed, 0, n)
+        valid += read_pairs(path, "valid")
+    names = {x for x in a.repeat_calls.split(",") if x}
+    train = repeat_calls(train, names, a.repeat_times)
     train = pick_examples(train, a.seed, a.start_example, a.examples)
     valid = random.Random(1).sample(valid, min(a.eval_n, len(valid)))
     # the marker check needs examples that start a call

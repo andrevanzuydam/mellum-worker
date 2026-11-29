@@ -62,3 +62,25 @@ def test_checkpointing_switches_per_example_and_leaves_the_gradients_unchanged(m
     for g in (off, on):
         assert all(mx.allclose(a, b, atol=1e-6) for a, b in zip(nn.utils.tree_flatten(g), nn.utils.tree_flatten(plain))
                    for a, b in [(a[1], b[1])])
+
+
+def test_a_data_source_may_name_how_many_rows_to_take():
+    from train_sft import split_source
+    assert split_source("r1d/data_sft_v2@1200") == ("r1d/data_sft_v2", 1200)
+    assert split_source("r1d/data_takeover_b1") == ("r1d/data_takeover_b1", 0)
+
+
+def test_first_call_reads_the_tool_name_after_thinking():
+    from train_sft import first_call
+    call = "<｜tool▁calls▁begin｜><｜tool▁call▁begin｜>function<｜tool▁sep｜>edit\n```json\n{}\n```"
+    assert first_call("look first\n</think>\n\n" + call) == "edit"
+    assert first_call("just text, no call") is None
+
+
+def test_repeat_calls_adds_copies_of_rows_whose_first_call_is_named():
+    from train_sft import repeat_calls
+    edit = {"completion": "<｜tool▁sep｜>edit\n"}
+    read = {"completion": "<｜tool▁sep｜>read\n"}
+    out = repeat_calls([edit, read], {"edit", "write"}, 3)
+    assert out.count(edit) == 3 and out.count(read) == 1
+    assert repeat_calls([edit, read], set(), 3) == [edit, read]
