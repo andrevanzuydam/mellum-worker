@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "validation", "exercise": "line", "from": "tt-dataclass-validation", "change": "line 26: dropped `known = {f.name: f for f in fields(cls)}`"}

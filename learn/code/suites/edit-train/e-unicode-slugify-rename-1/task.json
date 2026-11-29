@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "unicode", "exercise": "rename", "from": "tt-unicode-slugify", "change": "slugify -> to_slug"}

@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "events", "exercise": "line", "from": "tt-event-bus", "change": "line 19: dropped `for handler in snapshot:`"}

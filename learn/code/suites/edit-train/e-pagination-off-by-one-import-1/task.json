@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "pagination", "exercise": "import", "from": "tt-pagination-off-by-one", "change": "line 2: dropped `from dataclasses import dataclass`"}

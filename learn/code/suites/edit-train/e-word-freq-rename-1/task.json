@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "text", "exercise": "rename", "from": "tt-word-freq", "change": "count_words -> tally_words"}

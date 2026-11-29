@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "config", "exercise": "line", "from": "tt-config-env-override", "change": "line 16: dropped `return settings`"}

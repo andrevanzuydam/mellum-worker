@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "unicode", "exercise": "line", "from": "tt-unicode-slugify", "change": "line 9: dropped `ascii_only = \"\".join(ch for ch in decomposed if not unicodedata.combining(ch))`"}

@@ -1,1 +1,0 @@
-{"python": "3.13", "kind": "fix", "pep": "none", "theme": "config", "from": "tt-ini-schema", "file": "loader.py", "mutation": "line 18: True -> False"}

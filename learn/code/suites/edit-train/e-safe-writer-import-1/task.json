@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "files", "exercise": "import", "from": "tt-safe-writer", "change": "line 4: dropped `from pathlib import Path`"}

@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "pagination", "exercise": "line", "from": "tt-pagination-off-by-one", "change": "line 18: dropped `start = (number - 1) * per_page`"}

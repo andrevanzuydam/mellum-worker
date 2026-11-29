@@ -1,1 +1,0 @@
-{"python": "3.13", "kind": "fix", "pep": "none", "theme": "files", "from": "tt-safe-writer", "file": "storage.py", "mutation": "line 15: Or -> And"}

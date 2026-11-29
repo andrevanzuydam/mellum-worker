@@ -1,1 +1,0 @@
-{"python": "3.13", "kind": "fix", "pep": "none", "theme": "cli", "from": "tt-cli-limit-format", "file": "inventory.py", "mutation": "line 30: IsNot -> Is"}

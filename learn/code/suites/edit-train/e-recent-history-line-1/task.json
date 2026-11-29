@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "history", "exercise": "line", "from": "tt-recent-history", "change": "line 14: dropped `return items[0] if items else None`"}

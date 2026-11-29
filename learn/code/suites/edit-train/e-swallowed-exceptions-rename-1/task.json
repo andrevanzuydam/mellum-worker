@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "errors", "exercise": "rename", "from": "tt-swallowed-exceptions", "change": "parse_record -> read_record"}

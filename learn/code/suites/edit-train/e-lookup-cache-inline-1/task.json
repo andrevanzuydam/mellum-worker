@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "caching", "exercise": "inline", "from": "tt-lookup-cache", "change": "line 20: False -> True"}

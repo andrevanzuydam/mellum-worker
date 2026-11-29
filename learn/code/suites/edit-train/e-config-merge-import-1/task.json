@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "config", "exercise": "import", "from": "tt-config-merge", "change": "line 3: dropped `import copy`"}

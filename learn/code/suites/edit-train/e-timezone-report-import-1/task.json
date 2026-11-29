@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "datetime", "exercise": "import", "from": "tt-timezone-report", "change": "line 2: dropped `from datetime import UTC, date, datetime, time, timedelta`"}

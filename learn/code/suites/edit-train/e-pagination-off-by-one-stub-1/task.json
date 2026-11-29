@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "pagination", "exercise": "stub", "from": "tt-pagination-off-by-one", "change": "stubbed slice_page"}

@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "caching", "exercise": "find", "from": "tt-lookup-cache", "change": "line 19: Gt -> GtE"}

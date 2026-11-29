@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "files", "exercise": "inline", "from": "tt-safe-writer", "change": "line 17: True -> False"}

@@ -57,7 +57,10 @@ expected) before the fix.
   runs the one edit is a small share of each run's steps, so reading is what the student copied). Response:
   `suites/edit-train`, 38 short exercises: a tools-train task's finished code with one comparison, number, sign
   or `and`/`or` changed, kept only where the task's grader goes green to red, with the failing test visible in
-  `tests/`; a short loop of run, read, edit, rerun. Generated (5 tests, shown red first), agnostic. Leads, not rates.
+  `tests/`; a short loop of run, read, edit, rerun. Widened the same day to six kinds (105 exercises): inline
+  fixes, a dropped line, a dropped import, a whole function to write, a rename across files, and find-the-bug from a
+  report with no visible test. Large-file edits are not covered: the source files run 49 lines at most. Generated
+  (11 tests, shown red first), agnostic. Leads, not rates.
 
 - 2026-11-28: why the Easy screens fail, checked against the teacher data (126 teacher-v2 runs). The teacher's
   first file change is an edit of existing code in 100 runs and a new file in 16; write is 4% of its 3,677 calls;

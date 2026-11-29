@@ -1,1 +1,0 @@
-{"python": "3.13", "kind": "fix", "pep": "none", "theme": "csv", "from": "tt-csv-dedupe", "file": "cleaner.py", "mutation": "line 16: Or -> And"}

@@ -1,0 +1,17 @@
+"""Store uploaded text files under a base directory."""
+
+import sys
+from pathlib import Path
+
+
+def safe_write(base_dir, relative, text):
+    """Write `text` to `relative` inside `base_dir` and return the written path.
+
+    Raises ValueError when the target would land outside `base_dir`, whether through `..`,
+    an absolute path, or a symlink.
+    """
+    raise NotImplementedError
+
+
+if __name__ == "__main__":
+    print(safe_write(sys.argv[1], sys.argv[2], sys.stdin.read()))

@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "events", "exercise": "import", "from": "tt-event-bus", "change": "line 2: dropped `from collections import defaultdict`"}

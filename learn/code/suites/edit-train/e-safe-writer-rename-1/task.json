@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "files", "exercise": "rename", "from": "tt-safe-writer", "change": "safe_write -> guarded_write"}

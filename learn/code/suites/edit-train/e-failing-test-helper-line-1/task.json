@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "debugging", "exercise": "line", "from": "tt-failing-test-helper", "change": "line 11: dropped `current = start`"}

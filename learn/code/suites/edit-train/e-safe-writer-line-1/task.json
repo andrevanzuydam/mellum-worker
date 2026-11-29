@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "files", "exercise": "line", "from": "tt-safe-writer", "change": "line 18: dropped `target.write_text(text, encoding=\"utf-8\")`"}

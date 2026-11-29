@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "markdown", "exercise": "line", "from": "tt-md-table", "change": "line 35: dropped `columns = list(dict.fromkeys(key for row in rows for key in row))`"}

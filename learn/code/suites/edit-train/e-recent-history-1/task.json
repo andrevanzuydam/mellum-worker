@@ -1,1 +1,0 @@
-{"python": "3.13", "kind": "fix", "pep": "none", "theme": "history", "from": "tt-recent-history", "file": "history.py", "mutation": "line 20: IsNot -> Is"}

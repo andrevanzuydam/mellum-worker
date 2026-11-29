@@ -1,1 +1,0 @@
-{"python": "3.13", "kind": "fix", "pep": "none", "theme": "validation", "from": "tt-dataclass-validation", "file": "config.py", "mutation": "line 32: NotIn -> In"}
