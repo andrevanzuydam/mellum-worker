@@ -86,6 +86,11 @@ def repeat_calls(rows, names, times):
     return out
 
 
+def keep_modes(rows, modes):
+    """Only the rows of the named thinking modes ("on", "off"); every row when `modes` is empty."""
+    return [r for r in rows if not modes or r.get("mode") in modes]
+
+
 def marker_hits(logits, targets, marker=MARKER):
     """(positions where the model ranks `marker` first, positions whose target is `marker`)."""
     at = targets == marker
@@ -106,6 +111,7 @@ def main():
     ap.add_argument("--data", action="append", required=True,
                     help="a pair set; repeat to mix several; dir@N takes N rows of it, sampled with --seed")
     ap.add_argument("--repeat-calls", default="", help="comma list of tools, e.g. edit,write: weight steps that call them")
+    ap.add_argument("--modes", default="", help="comma list of thinking modes to keep, e.g. on (empty: all)")
     ap.add_argument("--repeat-times", type=int, default=1, help="how many times in all each such training row appears")
     ap.add_argument("--out", required=True)
     ap.add_argument("--examples", type=int, default=0, help="train on this many (0 = all), sampled with seed 0")
@@ -163,6 +169,8 @@ def main():
         path, n = split_source(spec)
         train += pick_examples(read_pairs(path, "train"), a.seed, 0, n)
         valid += read_pairs(path, "valid")
+    modes = {x for x in a.modes.split(",") if x}
+    train, valid = keep_modes(train, modes), keep_modes(valid, modes)
     names = {x for x in a.repeat_calls.split(",") if x}
     train = repeat_calls(train, names, a.repeat_times)
     train = pick_examples(train, a.seed, a.start_example, a.examples)

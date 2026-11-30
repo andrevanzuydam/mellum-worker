@@ -84,3 +84,10 @@ def test_repeat_calls_adds_copies_of_rows_whose_first_call_is_named():
     out = repeat_calls([edit, read], {"edit", "write"}, 3)
     assert out.count(edit) == 3 and out.count(read) == 1
     assert repeat_calls([edit, read], set(), 3) == [edit, read]
+
+
+def test_keep_modes_drops_rows_of_other_thinking_modes():
+    from train_sft import keep_modes
+    on, off = {"mode": "on"}, {"mode": "off"}
+    assert keep_modes([on, off, on], {"on"}) == [on, on]
+    assert keep_modes([on, off], set()) == [on, off]
