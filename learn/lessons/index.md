@@ -64,6 +64,10 @@ code.
   multi-phase app phase by phase, gating and git-checkpointing each; but the
   examiner's gate is a proxy. All seven gates passed while the hidden grader failed
   5 of 34.
+- **[H4 · Escapes as Tokens](hard/escapes-as-tokens.md)**. A fine-tuned small
+  model breaks the quotes and newlines in the code it writes, because the
+  tokenizer splits each escape by its neighbours; every JSON escape becomes one
+  token. Problem measured, fix under test.
 
 Every screen on these pages is a lead on llama.cpp, not a settled rate; each page
 says so and links the record.

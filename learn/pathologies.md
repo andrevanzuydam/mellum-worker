@@ -52,6 +52,7 @@ entries below.
 | 19 | A clean build that won't exit | none yet. A finish-nudge once the gate goes green is the candidate |
 | 20 | A weak examiner gate | none. The examiner's gate is a proxy; judge by the hidden grade |
 | 21 | Reasoning returned as speech | `context/repair-think-tags`. A serving fault, repaired at the agent |
+| 22 | Broken escapes in the code it writes | none as a unit. A tokenizer fix (every JSON escape one token) is under test |
 
 ## It says it is done and it is not
 
@@ -284,9 +285,23 @@ entries below.
     into a thinking block; the real fix is to pin a serving stack that labels the
     channel right.
 
+## It breaks the code it writes
+
+22. **Broken escapes in the code it writes.** The model writes a file through a
+    tool call, so the code travels as a JSON string and every quote and newline
+    is escaped. The tokenizer splits each escape by its neighbours, and a
+    fine-tuned small model loses count: an empty string comes out with a stray
+    quote, a docstring never closes, and the module fails to import before a
+    test runs. **Seen:** a fine-tuned 1.5B wrote `""` correctly 20 of 20 times,
+    then 0 of 20 after one more round of training; reweighting the data moved
+    the break from empty strings to docstrings
+    ([record](https://github.com/andrevanzuydam/mellum-worker/blob/main/docs/superpowers/research/2026-11-28-tool-tokens-1-5b.md)).
+    **Answer:** no unit. Every JSON escape as one token is under test
+    ([lesson](lessons/hard/escapes-as-tokens.md)).
+
 ---
 
 *Provenance: entry 7 comes from Andre's harvest and has no observation here yet;
-entries 1, 2 and 4–21 are drawn from this repository's own records, linked on
+entries 1, 2 and 4–22 are drawn from this repository's own records, linked on
 each line; the strongest are three of three. Collected as runs happened, which is why the list is uneven and why
 it is not a rate.*

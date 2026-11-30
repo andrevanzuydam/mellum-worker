@@ -6,6 +6,11 @@ Versions match git tags; pin one in both install lines.
 
 ### Added
 
+- **Lesson H4 · Escapes as Tokens, a pathology entry and two glossary terms.** A fine-tuned small model breaks
+  the quotes and newlines in the code it writes through a tool call, because the tokenizer splits each JSON
+  escape by its neighbours; the lesson shows the measured splits and the probe, and the tokenizer fix
+  (`add_tokens.py --escapes`), whose effect is not measured yet.
+
 - **Run records carry the system prompt, the tool schemas and the served weights.** The ladder's and the
   harness's `run.json`, and the eval `manifest.json`, now hold the exact `system_prompt` and `tools` the model
   was sent (with sha256s and the thinking switch), so another harness or test can reuse them without this

@@ -508,6 +508,14 @@ The model's last table: it scores every token in the vocabulary to pick the next
 
 Adding or changing tokens in an existing model: registering them in the tokenizer and giving each one an embedding row and a language-model head row, here in spare rows the model already had.
 
+### Added token
+
+A token the tokenizer splits out of the text before its normal merges run, so it is always one token whatever sits next to it. It may be special (kept out of the visible text) or plain (kept in it).
+
+### JSON escape
+
+The backslash form a character takes inside a JSON string: `\"` for a quote, `\n` for a newline, `\\` for a backslash, `\t` for a tab. Code written through a tool call reaches the model's tokenizer in this form.
+
 ### Speculative decoding
 
 Guessing several next tokens cheaply, then having the model check them all in one pass, so it keeps the ones it would have chosen anyway. It changes speed, not output.
