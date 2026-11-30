@@ -49,6 +49,28 @@ expected) before the fix.
 
 ## Log
 
+- 2026-11-30: quote escaping, checked. The broken quote is the model's own: the raw JSON it streamed already
+  reads `runs =\"` (rebuilt from the trace's argument deltas), so the llama.cpp parser is not at fault. A probe
+  (`r1d/quote_probe.py`: one `write` per sample, thinking off, the profile's sampling, n=20 per task, files
+  checked with `ast.parse`) gave:
+
+  | Code needs | sft-v3-u900 | takeover-t1 | takeover-t2 |
+  |---|---|---|---|
+  | no quotes | 20/20 | 18/20 | 19/20 |
+  | a plain string (`"Hello, "`) | 18/20 | 20/20 | 17/20 |
+  | an empty string `""` | **20/20** | **0/20** | **8/20** |
+  | a docstring `"""` | 5/20 (4 bad JSON) | 7/20 (8 bad JSON) | 3/20 (7 bad JSON) |
+
+  The failing empty strings are written as `"""` or `""""`. The take-over round t1 broke them and t2 won back
+  only part. Docstrings were weak before any take-over training. The tokenizer splits escaped quotes
+  unevenly: raw `""` plus a newline is one token, while the escaped `\"\"` plus a newline is three
+  (`Ġ\"`, `\`, `"Ċ`), and the split changes with the next character. In the training completions escaped
+  triple quotes outnumber escaped empty strings about seven to one (edit-b2 244 to 38, sft-v2 878 to 114).
+  Theory, not measured: t1's three-fold weighting of `write` and `edit` rows, whose code is full of
+  docstrings, taught "after `\"\"` comes `\"`". Two fixes to test: send code outside JSON (a raw-text
+  argument format, so a quote costs no escape), or fill the mix with rows that use empty strings and short
+  strings. The probe takes about a minute per model, so either can be screened on it before an agent run.
+
 - 2026-11-30: where the basic-check misses come from (`runs/2026-11-30-basic-check`, every call classified from
   the traces, each grader rerun on the module left behind). Measured:
   - **It knows the code but does not create the file.** takeover-t2 with thinking off left the module in 1 of
