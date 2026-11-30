@@ -146,3 +146,44 @@ def test_text_without_escaped_quotes_and_the_tool_markers_tokenize_as_before():
     old, new, _, _ = quote_tokenizers()
     for text in ["def f(x):\n    return \"a\" + 'b'  # json\\n", SAMPLE]:
         assert old.encode(text, add_special_tokens=False).ids == new.encode(text, add_special_tokens=False).ids
+
+
+def escape_tokenizer():
+    from add_tokens import ESCAPE_TOKENS, QUOTE_START
+    tok_json = json.loads((V3 / "tokenizer.json").read_text())
+    cfg = json.loads((V3 / "tokenizer_config.json").read_text())
+    new_json, new_cfg = add_to_tokenizer(tok_json, cfg, ESCAPE_TOKENS, start=QUOTE_START)
+    vocab = tok_json["model"]["vocab"]
+    return Tokenizer.from_str(json.dumps(tok_json)), Tokenizer.from_str(json.dumps(new_json)), vocab, new_json
+
+
+def test_every_json_escape_is_one_token_whatever_comes_before_it():
+    """In tool-call data over half the escaped newlines fuse with the character before (`)\`+`n`, `:\`+`n`,
+    `\`+`ndef`). With the escapes as added tokens a newline is always the same token."""
+    from add_tokens import ESCAPE_TOKENS, new_ids
+    _, new, vocab, new_json = escape_tokenizer()
+    assert ESCAPE_TOKENS == ['\\"\\"\\"', '\\"', '\\\\', '\\n', '\\t']
+    assert all(t in vocab for t in ESCAPE_TOKENS[1:])  # only the triple takes a row
+    assert new_ids(json.loads((V3 / "tokenizer.json").read_text()), ESCAPE_TOKENS, 151676) == {'\\"\\"\\"': 151676}
+    nl = vocab['\\n']
+    for code in ['f(x)\\n', 'if x:\\n', 'a = 1\\n\\n\\ndef g():\\n', 'xs[0]\\n', 'def f():\\n\\treturn 1\\n']:
+        ids = new.encode(code, add_special_tokens=False).ids
+        assert ids.count(nl) == code.count('\\n'), (code, new.encode(code, add_special_tokens=False).tokens)
+        assert new.decode(ids, skip_special_tokens=False) == code
+
+
+def test_an_escaped_backslash_is_never_read_as_part_of_the_next_escape():
+    """JSON `\\\\n` is a backslash then n (code printing a literal \n), not an escaped newline; JSON `\\\\"` is a
+    backslash that ends a string, not an escaped quote."""
+    _, new, vocab, _ = escape_tokenizer()
+    bs, nl, q = vocab['\\\\'], vocab['\\n'], vocab['\\"']
+    ids = new.encode('print(\\"a\\\\nb\\")', add_special_tokens=False).ids
+    assert nl not in ids and bs in ids and ids.count(q) == 2
+    ids = new.encode('x\\\\"', add_special_tokens=False).ids
+    assert q not in ids and ids[-2] == bs
+
+
+def test_escape_tokens_leave_plain_text_alone():
+    old, new, _, _ = escape_tokenizer()
+    for text in ["def f(x):\n    return \"a\" + 'b'\n", SAMPLE]:
+        assert old.encode(text, add_special_tokens=False).ids == new.encode(text, add_special_tokens=False).ids

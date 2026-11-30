@@ -8,6 +8,7 @@ pieces the marker used to split into; every existing row is left exactly as it w
 
     uv run --with mlx --with tokenizers --with numpy python r1d/add_tokens.py SRC_HF_DIR OUT_DIR
     uv run --with mlx --with tokenizers --with numpy python r1d/add_tokens.py --quotes SRC_HF_DIR OUT_DIR
+    uv run --with mlx --with tokenizers --with numpy python r1d/add_tokens.py --escapes SRC_HF_DIR OUT_DIR
 """
 import json
 import shutil
@@ -26,7 +27,10 @@ START = 151665
 # special) so llama.cpp keeps them in the text. Added on top of a model that already has NEW_TOKENS (--quotes).
 QUOTE_TOKENS = ['\\"\\"\\"', '\\"']
 QUOTE_START = START + len(NEW_TOKENS)
-PLAIN_TOKENS = set(TOOL_TOKENS) | set(QUOTE_TOKENS)
+# Every JSON escape the student writes in tool arguments (--escapes): in the data over half the escaped newlines fuse
+# with the character before them. The escaped backslash is needed so `\\\\n` and `\\\\"` keep their meaning.
+ESCAPE_TOKENS = QUOTE_TOKENS + ['\\\\', '\\n', '\\t']
+PLAIN_TOKENS = set(TOOL_TOKENS) | set(ESCAPE_TOKENS)
 TEMPLATE = Path(__file__).parent / "deepseek_tools.jinja"
 
 
@@ -104,5 +108,7 @@ def main(src, out, tokens=NEW_TOKENS, start=START, template=True):
 if __name__ == "__main__":
     if sys.argv[1] == "--quotes":  # SRC already has NEW_TOKENS; keep its template
         main(*sys.argv[2:4], tokens=QUOTE_TOKENS, start=QUOTE_START, template=False)
+    elif sys.argv[1] == "--escapes":  # likewise, with every JSON escape
+        main(*sys.argv[2:4], tokens=ESCAPE_TOKENS, start=QUOTE_START, template=False)
     else:
         main(*sys.argv[1:3])

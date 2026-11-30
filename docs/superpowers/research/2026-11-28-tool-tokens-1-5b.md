@@ -49,6 +49,15 @@ expected) before the fix.
 
 ## Log
 
+- 2026-12-01: every JSON escape as a whole token, not only quotes (u900-esc, prepared). Measured over 1,438 tool
+  calls (every fifth row of `data_takeover_edit_b2` and `data_sft_v2`): the escaped newline is the commonest escape
+  and over half of them fuse with the character before (`\`+`ndef` 465, `)\`+`n` 427, `:\`+`n` 385, `):\` 211,
+  `()\` 112, and more), against 1,048 clean `\n`. The ```` ```json ```` fence always splits the same way (newline,
+  ```` ``` ````, `json`, newline), so it needs no token. `add_tokens.py --escapes` adds `\"`, `\\`, `\n` and `\t` as
+  added tokens at their existing ids (no new rows) and `\"\"\"` at 151676. `\\` is needed for meaning too: without
+  it `\\n` (a literal backslash-n in code) and `\\"` (a string ending in a backslash) split as an escape. llama.cpp's
+  `/tokenize` matches the Hugging Face ids on four samples and round-trips them. u900-qt (quotes only) was stopped at
+  update 0 in favour of this.
 - 2026-12-01: escaped quotes become whole tokens (u900-qt, running). The tokenizer splits an escaped quote in a
   JSON tool argument by its neighbours: a docstring's close `.\\"\\"\\"\\n` is `.\\"`, `\\"`, `\\"\\`, `n` (the third
   quote fused with the backslash of the escaped newline), an empty string `== \\"\\"\\n` is `Ġ\\"`, `\\"\\`, `n`, and
