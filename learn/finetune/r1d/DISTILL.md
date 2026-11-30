@@ -36,7 +36,7 @@ The AgentClinic family (`easy`, `medium`, `hard`, and Satyrn's `agentclinic-*`),
 | 2026-11-28 | `runs/2026-11-28-takeover-b1` | 7 scratch-train (spec in `specs/` for all) | 3 | **take-over**: the student (sft-v3-u900, llama.cpp) runs until its first mistake, then Mellum (lab) answers in the same session (`r1d/takeover.ts`, profile `profile-r1d-takeover`); thinking on; 3 parallel | 21 runs; 19 taken over (2 never tripped a mistake point); 16 passed the hidden tests, 9 passed tests and quality checks (7 failed complexity or lint); 0 tool calls left inside thinking |
 | 2026-11-29 | `runs/2026-11-29-takeover-b2` | 7 scratch-train, spec location and wording rotated | 6 | take-over, as b1 | 42 runs; 41 taken over; 12 passed tests and quality (sc-csv-dedupe and sc-safe-writer 0/6) |
 | 2026-11-29 | `runs/2026-11-29-takeover-edit-b1` | 105 edit-train exercises (inline, line, import, stub, find, rename) | 1 | take-over, `TAKEOVER_LOOKS=4` | 105 taken over (the student finished none itself); 94 passed tests and quality: find 15/20, import 18/19, inline 17/18, line 19/20, rename 7/7, stub 18/21 |
-| 2026-11-30 | `runs/2026-11-30-takeover-edit-b2` | 171 edit-train exercises (105 from b1 + 66 new) | 1 | take-over with takeover-t1 as the student; a failed edit or write is now a take-over point | queued |
+| 2026-11-30 | `runs/2026-11-30-takeover-edit-b2` | 171 edit-train exercises (105 from b1 + 66 new) | 1 | take-over with takeover-t1 as the student; a failed edit or write is now a take-over point | 171 runs, 147 passed tests and quality: find 23/32, import 28/30, inline 29/31, line 35/40, rename 8/8, stub 24/30; 10:31 to 11:30 |
 | 2026-11-28 | `runs/2026-11-28-teacher-smoke` | py3.14-zstd-bytes | 1 | as above | plumbing check: 19 requests, 17 calls, 2 errors; task failed (API unknown to the teacher) |
 
 ## Data sets built from it
@@ -46,6 +46,7 @@ The AgentClinic family (`easy`, `medium`, `hard`, and Satyrn's `agentclinic-*`),
 | `data_takeover_b1` | current | the teacher's steps after each take-over, from the 9 runs that passed tests **and** quality, both modes: 356 train, 0 valid (9 runs, below the every-10th split); see its SOURCE.md |
 | `data_takeover_b2` | current | as b1, from batch 2's 12 strict passes: 392 train, 16 valid; see its SOURCE.md |
 | `data_takeover_edit_b1` | current | the teacher's steps on the 94 edit exercises that passed strictly: 1,786 train, 154 valid; edits are 13% of taught steps; see its SOURCE.md |
+| `data_takeover_edit_b2` | current | the teacher's steps on edit-b2's 147 strict passes, takeover-t1 as the student: 2,588 train, 278 valid; edits are 14% of rows; see its SOURCE.md |
 | `data_sft_v2` | current | from teacher-v2, both thinking modes, 5,104 train / 734 valid; see its SOURCE.md |
 | `data_sft_v1` | **superseded** | tool results cut to 400 + 200 characters, unlike inference: 31% of examples act on a result seen only in part; also mostly AgentClinic (2,865 of 3,208), now held out |
 
@@ -54,4 +55,4 @@ The AgentClinic family (`easy`, `medium`, `hard`, and Satyrn's `agentclinic-*`),
 | Date | Adapters | Start | Data | Settings | Result |
 |---|---|---|---|---|---|
 | 2026-11-29 | `adapters_r1d_takeover_t1` | `adapters_r1d_sft_v2_rest/0900` | `data_takeover_edit_b1` + `data_takeover_b1` + `data_takeover_b2` + 1,000 rows of `data_sft_v2` (replay) | `--repeat-calls edit,write --repeat-times 3` (applies to the replay rows too); 4,704 rows, 23.4M tokens; rank 8, lr 1e-4, accum 4; script `out/r1d-takeover-t1.sh` (local, not committed) | done, 1,176 updates; val loss 0.636 to 0.620, marker rate 38/38 at the end; fused as `takeover-t1-Q8_0.gguf`; edit check 0/4 but edits in every task; Easy 0/4 arms |
-| 2026-11-30 | `adapters_r1d_takeover_t2` | `adapters_r1d_takeover_t1` (final) | `data_takeover_edit_b2` + 800 sampled rows of `data_sft_v2`, thinking-on rows only (`--modes on`) | no edit weighting; script `out/r1d-takeover-t2.sh` (local), starts after edit-b2 is built | queued |
+| 2026-11-30 | `adapters_r1d_takeover_t2` | `adapters_r1d_takeover_t1` (final) | `data_takeover_edit_b2` + 800 sampled rows of `data_sft_v2`, thinking-on rows only (`--modes on`) | no edit weighting; script `out/r1d-takeover-t2.sh` (local), 1,694 rows, 7.5M tokens | done, 423 updates; val loss 0.906 to 0.886 (best 0.875 at 300), marker rate 37/37; fused as `takeover-t2-Q8_0.gguf`; edit check 0/4; basic check 0/16 (t1 2/16 hidden tests, 1 strict; sft-v3-u900 0/16); Easy 0/4 arms |

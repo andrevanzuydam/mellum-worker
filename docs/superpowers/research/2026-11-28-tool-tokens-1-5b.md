@@ -49,6 +49,18 @@ expected) before the fix.
 
 ## Log
 
+- 2026-11-30: takeover-t2 did not move the student. The basic check (`suites/basic-check`, 8 held-out
+  write-a-function tasks, thinking on and off, n=1 each, `runs/2026-11-30-basic-check`) scored: sft-v3-u900 0/16
+  on the hidden tests; takeover-t1 2/16 (bc-clamp strict with thinking off; bc-chunk passed the tests but failed
+  quality with thinking on); takeover-t2 0/16. takeover-t2 (edit-b2 data, 147 of 171 strict, plus 800
+  thinking-on rows of `data_sft_v2`, 423 updates from t1) also scored 0/4 on the edit check
+  (`runs/2026-11-30-r1d-t2-edit-check`: 48, 52, 102 and 346 requests; 0, 17, 57 and 93 tool errors) and 0/4 Easy
+  arms (`runs/2026-11-30-r1d-t2-easy`). Validation loss fell only from 0.906 to 0.886. At n=1 per task the
+  t1-over-t2 gap is two runs, a lead and not a rate. What it does show: neither take-over round has turned
+  the student's activity into a pass, and tool errors stay high (up to 93 in one edit run, 135 in one basic
+  task). Theory, not measured: more of the same take-over data will not close this; the misses are in
+  precision, not in whether it acts.
+
 - 2026-11-30: takeover-t1 acts, but imprecisely. Measured on the 4-task student-only edit check (thinking off,
   n=1 each): 0/4 passed, as before training, but the student now tries to change files in every task (132
   change attempts, 27 applied) where sft-v3-u900 made none. Of the failed edits: 27 gave text that matched
