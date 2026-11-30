@@ -7,6 +7,7 @@ resize. Each new row (input embedding and output head, which are not tied) start
 pieces the marker used to split into; every existing row is left exactly as it was.
 
     uv run --with mlx --with tokenizers --with numpy python r1d/add_tokens.py SRC_HF_DIR OUT_DIR
+    uv run --with mlx --with tokenizers --with numpy python r1d/add_tokens.py --quotes SRC_HF_DIR OUT_DIR
 """
 import json
 import shutil
@@ -21,11 +22,24 @@ TOOL_TOKENS = ["<｜tool▁calls▁begin｜>", "<｜tool▁calls▁end｜>", "<�
 THINK_TOKENS = ["<｜think▁on｜>", "<｜think▁off｜>"]  # the thinking switch (ADR 0012)
 NEW_TOKENS = TOOL_TOKENS + THINK_TOKENS
 START = 151665
+# Escaped quotes as they appear in a JSON tool argument; the triple first so it wins the longest match. Plain (not
+# special) so llama.cpp keeps them in the text. Added on top of a model that already has NEW_TOKENS (--quotes).
+QUOTE_TOKENS = ['\\"\\"\\"', '\\"']
+QUOTE_START = START + len(NEW_TOKENS)
+PLAIN_TOKENS = set(TOOL_TOKENS) | set(QUOTE_TOKENS)
 TEMPLATE = Path(__file__).parent / "deepseek_tools.jinja"
 
 
+def new_ids(tok_json, tokens, start):
+    """{token: id} for the tokens not already in the vocabulary, numbered from `start` in order."""
+    vocab = tok_json["model"]["vocab"]
+    fresh = [t for t in tokens if t not in vocab]
+    return {t: start + i for i, t in enumerate(fresh)}
+
+
 def add_to_tokenizer(tok_json, cfg, tokens, start):
-    """(tokenizer.json, tokenizer_config.json) with `tokens` added as special tokens from id `start`."""
+    """(tokenizer.json, tokenizer_config.json) with `tokens` added from id `start`; a token already in the
+    vocabulary keeps its id (it becomes an added token, so it is always split out whole, but takes no new row)."""
     tok_json, cfg = json.loads(json.dumps(tok_json)), json.loads(json.dumps(cfg))
     taken = {t["id"] for t in tok_json["added_tokens"]} | set(tok_json["model"]["vocab"].values())
     # transformers' Qwen2 tokenizer rebuilds its special tokens from added_tokens_decoder whenever that section
@@ -33,13 +47,14 @@ def add_to_tokenizer(tok_json, cfg, tokens, start):
     decoder = cfg.setdefault("added_tokens_decoder", {})
     for t in tok_json["added_tokens"]:
         decoder.setdefault(str(t["id"]), {k: v for k, v in t.items() if k != "id"})
-    for i, content in enumerate(tokens):
-        tid = start + i
-        assert tid not in taken, f"id {tid} is already used"
+    fresh = new_ids(tok_json, tokens, start)
+    for content in tokens:
+        tid = fresh.get(content, tok_json["model"]["vocab"].get(content))
+        assert content in tok_json["model"]["vocab"] or tid not in taken, f"id {tid} is already used"
         # tool markers are plain added tokens, like <think> and DeepSeek's own: llama.cpp drops special tokens
         # from the text its tool-call parser reads. The switch tokens only ever sit in the prompt.
         entry = {"content": content, "single_word": False, "lstrip": False, "rstrip": False,
-                 "normalized": False, "special": content not in TOOL_TOKENS}
+                 "normalized": False, "special": content not in PLAIN_TOKENS}
         tok_json["added_tokens"].append({"id": tid, **entry})
         cfg.setdefault("added_tokens_decoder", {})[str(tid)] = entry
     return tok_json, cfg
@@ -53,7 +68,7 @@ def init_rows(weight, pieces):
     return out
 
 
-def main(src, out):
+def main(src, out, tokens=NEW_TOKENS, start=START, template=True):
     import mlx.core as mx
     from tokenizers import Tokenizer
 
@@ -63,14 +78,16 @@ def main(src, out):
     tok_json = json.loads((src / "tokenizer.json").read_text())
     cfg = json.loads((src / "tokenizer_config.json").read_text())
     old = Tokenizer.from_str(json.dumps(tok_json))
-    pieces = {START + i: old.encode(t, add_special_tokens=False).ids for i, t in enumerate(NEW_TOKENS)}
-    new_json, new_cfg = add_to_tokenizer(tok_json, cfg, NEW_TOKENS, START)
-    if TEMPLATE.is_file():
+    fresh = new_ids(tok_json, tokens, start)
+    pieces = {tid: old.encode(t, add_special_tokens=False).ids for t, tid in fresh.items()}
+    new_json, new_cfg = add_to_tokenizer(tok_json, cfg, tokens, start)
+    if template and TEMPLATE.is_file():
         new_cfg["chat_template"] = TEMPLATE.read_text()
     shutil.copytree(src, out, ignore=shutil.ignore_patterns(".cache", "*.safetensors", "figures"))
     (out / "tokenizer.json").write_text(json.dumps(new_json, ensure_ascii=False, indent=2))
     (out / "tokenizer_config.json").write_text(json.dumps(new_cfg, ensure_ascii=False, indent=2))
-    report = {"tokens": {t: {"id": START + i, "was": pieces[START + i]} for i, t in enumerate(NEW_TOKENS)}}
+    report = {"tokens": {t: {"id": tid, "was": pieces[tid]} for t, tid in fresh.items()},
+              "reused": [t for t in tokens if t not in fresh]}
     for f in sorted(src.glob("*.safetensors")):
         w = mx.load(str(f))
         for name in ("model.embed_tokens.weight", "lm_head.weight"):
@@ -85,4 +102,7 @@ def main(src, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    if sys.argv[1] == "--quotes":  # SRC already has NEW_TOKENS; keep its template
+        main(*sys.argv[2:4], tokens=QUOTE_TOKENS, start=QUOTE_START, template=False)
+    else:
+        main(*sys.argv[1:3])

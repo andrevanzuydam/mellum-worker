@@ -49,6 +49,19 @@ expected) before the fix.
 
 ## Log
 
+- 2026-12-01: escaped quotes become whole tokens (u900-qt, running). The tokenizer splits an escaped quote in a
+  JSON tool argument by its neighbours: a docstring's close `.\\"\\"\\"\\n` is `.\\"`, `\\"`, `\\"\\`, `n` (the third
+  quote fused with the backslash of the escaped newline), an empty string `== \\"\\"\\n` is `Ġ\\"`, `\\"\\`, `n`, and
+  `(\\"\\")` is `\\"\\`, `")`. The model never sees a stable unit to count. `add_tokens.py --quotes` makes `\\"` an added
+  token at its existing id 2105 and `\\"\\"\\"` a new token at 151676, so a docstring's quotes are one token and an empty
+  string is two identical ones; llama.cpp's `/tokenize` splits them the same way and round-trips the text. Theory:
+  this lets the data teach a clean choice that reweighting could not. The run repeats u900-t3 exactly but for the
+  tokenizer, so the probe compares the two directly.
+- 2026-12-01: u900-t3, the take-over data on sft-v3-u900 without t1's 3x edit/write weighting. Empty strings
+  held at 15/20 (t1 0, t2 8, u900 20), so the weighting caused much of t1's damage; but docstrings fell to 0/20, 11
+  of them bad JSON with the closing quotes repeated (`\\"\\"\\"\\"\\"\\"`). Plain strings 19, no quotes 20. Basic check:
+  thinking on, unique passed strictly and median passed its hidden tests (quality failed); thinking off 0/8. That
+  matches t1's 2 hidden / 1 strict, now from one mode.
 - 2026-11-30: the quote rebalance (quotes-q1) did not work. Trained from takeover-t2 on `data_quotes_v1` (84
   rows whose tool call writes an escaped empty string, each shown four times) + 300 rows of `data_sft_v2` + 150
   of `data_takeover_edit_b2`: 199 updates, validation loss 0.615 to 0.652 (it never got back to t2's start),

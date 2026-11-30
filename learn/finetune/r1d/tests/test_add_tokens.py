@@ -99,3 +99,50 @@ def test_tool_markers_are_plain_added_tokens_so_llama_server_parses_them():
     new = Tokenizer.from_str(json.dumps(new_json))
     assert new.encode(SAMPLE, add_special_tokens=False).ids == tokenizers()[1].encode(SAMPLE, add_special_tokens=False).ids
     assert new.decode(new.encode(SAMPLE, add_special_tokens=False).ids, skip_special_tokens=True).count("<｜tool▁sep｜>") == 1
+
+
+V3 = Path.home() / "models/r1d-1.5b/hf-tooltokens-v3"
+QSAMPLES = ['    \\"\\"\\"Return x squared.\\"\\"\\"\\n', 'return s == \\"\\"\\n', 'f(\\"\\")', '\\"Hello, \\" + name']
+
+
+def quote_tokenizers():
+    from add_tokens import QUOTE_TOKENS, QUOTE_START
+    tok_json = json.loads((V3 / "tokenizer.json").read_text())
+    cfg = json.loads((V3 / "tokenizer_config.json").read_text())
+    new_json, new_cfg = add_to_tokenizer(tok_json, cfg, QUOTE_TOKENS, start=QUOTE_START)
+    return Tokenizer.from_str(json.dumps(tok_json)), Tokenizer.from_str(json.dumps(new_json)), new_json, new_cfg
+
+
+def test_escaped_quotes_become_two_plain_tokens_after_the_switch_tokens():
+    """An escaped quote in a JSON tool argument splits differently by context (`Ġ\\"`, `.\\"`, `\\"\\` fused with the
+    next escape's backslash). `\\"` and `\\"\\"\\"` as tokens make each quote, and a docstring's three, one choice.
+    `\\"` is already vocabulary id 2105: it keeps that id (no new row), only the triple takes a spare row."""
+    from add_tokens import QUOTE_TOKENS, QUOTE_START
+    assert QUOTE_TOKENS == ['\\"\\"\\"', '\\"'] and QUOTE_START == 151676
+    _, new, new_json, new_cfg = quote_tokenizers()
+    assert [new.encode(t, add_special_tokens=False).ids for t in QUOTE_TOKENS] == [[151676], [2105]]
+    for table in ({t["content"]: t["special"] for t in new_json["added_tokens"]},
+                  {v["content"]: v["special"] for v in new_cfg["added_tokens_decoder"].values()}):
+        assert [table[t] for t in QUOTE_TOKENS] == [False, False]  # plain: llama.cpp keeps them in the text
+
+
+def test_a_docstring_is_one_token_and_an_empty_string_is_two_quote_tokens():
+    _, new, _, _ = quote_tokenizers()
+    doc, empty = (new.encode(s, add_special_tokens=False).ids for s in QSAMPLES[:2])
+    assert doc.count(151676) == 2 and 2105 not in doc
+    assert empty.count(2105) == 2 and 151676 not in empty
+    for s in QSAMPLES:
+        ids = new.encode(s, add_special_tokens=False).ids
+        assert new.decode(ids, skip_special_tokens=False) == s
+
+
+def test_only_the_triple_takes_a_new_row():
+    from add_tokens import QUOTE_TOKENS, QUOTE_START, new_ids
+    tok_json = json.loads((V3 / "tokenizer.json").read_text())
+    assert new_ids(tok_json, QUOTE_TOKENS, QUOTE_START) == {QUOTE_TOKENS[0]: 151676}
+
+
+def test_text_without_escaped_quotes_and_the_tool_markers_tokenize_as_before():
+    old, new, _, _ = quote_tokenizers()
+    for text in ["def f(x):\n    return \"a\" + 'b'  # json\\n", SAMPLE]:
+        assert old.encode(text, add_special_tokens=False).ids == new.encode(text, add_special_tokens=False).ids
