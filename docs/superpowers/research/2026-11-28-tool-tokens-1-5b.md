@@ -49,6 +49,16 @@ expected) before the fix.
 
 ## Log
 
+- 2026-11-30: the quote rebalance (quotes-q1) did not work. Trained from takeover-t2 on `data_quotes_v1` (84
+  rows whose tool call writes an escaped empty string, each shown four times) + 300 rows of `data_sft_v2` + 150
+  of `data_takeover_edit_b2`: 199 updates, validation loss 0.615 to 0.652 (it never got back to t2's start),
+  marker rate 38/38. Quote probe (`r1d/quote_probe.py 20`, files that parse of 20 writes), against t2:
+  no-quotes 19 (t2 19), empty string 9 with 6 bad JSON (t2 8), docstring 7 (t2 3), plain string 14 (t2 17).
+  Basic check 0/8 on and 0/8 off (`runs/2026-11-30-basic-check/quotes-q1-{on,off}`). The misses no longer look
+  like the one escaping bug: the empty-string files import `pathlib` and read files, and four plain-string files
+  hold `Hello, Ada!` as bare code. Theory: a small, narrow set shown four times bends the model's general code
+  more than it fixes the quote. Weighting rows is not the lever; the next candidates are a code format that
+  avoids JSON escaping, or starting from sft-v3-u900 (20/20 empty strings) and adding the take-over data there.
 - 2026-11-30: quote escaping, checked. The broken quote is the model's own: the raw JSON it streamed already
   reads `runs =\"` (rebuilt from the trace's argument deltas), so the llama.cpp parser is not at fault. A probe
   (`r1d/quote_probe.py`: one `write` per sample, thinking off, the profile's sampling, n=20 per task, files
