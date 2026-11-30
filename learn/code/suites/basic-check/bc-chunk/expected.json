@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_chunks.py::test_even_and_uneven_splits",
+  "grader_tests/test_chunks.py::test_empty_and_oversized",
+  "grader_tests/test_chunks.py::test_size_below_one_raises"
+]

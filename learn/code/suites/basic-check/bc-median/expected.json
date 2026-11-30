@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_stats.py::test_odd_and_even_counts",
+  "grader_tests/test_stats.py::test_leaves_the_list_alone",
+  "grader_tests/test_stats.py::test_empty_raises"
+]

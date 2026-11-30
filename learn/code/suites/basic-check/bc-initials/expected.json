@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_initials.py::test_two_parts",
+  "grader_tests/test_initials.py::test_hyphens_and_extra_spaces",
+  "grader_tests/test_initials.py::test_blank_name"
+]

@@ -21,11 +21,12 @@ import jinja2
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-EVAL_TASKS = {d.name for d in (HERE.parents[1] / "code" / "suites" / "py-features").iterdir() if d.is_dir()}
+EVAL_TASKS = {d.name for name in ("py-features", "basic-check")
+              for d in (HERE.parents[1] / "code" / "suites" / name).iterdir() if d.is_dir()}
 
 
 def held_out(suite):
-    """Never train on these (ADR 0010): the AgentClinic family and the Python eval tasks."""
+    """Never train on these (ADR 0010): the AgentClinic family, the Python eval tasks and the basic coding check."""
     suite = str(suite)
     return suite in ("easy", "medium", "hard") or "agentclinic" in suite or suite in EVAL_TASKS
 

@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_runlength.py::test_encode",
+  "grader_tests/test_runlength.py::test_decode_with_long_runs",
+  "grader_tests/test_runlength.py::test_round_trip_and_empty"
+]

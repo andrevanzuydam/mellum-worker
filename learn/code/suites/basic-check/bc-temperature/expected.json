@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_temperature.py::test_celsius_passes_through",
+  "grader_tests/test_temperature.py::test_fahrenheit_converts",
+  "grader_tests/test_temperature.py::test_bad_readings_raise"
+]

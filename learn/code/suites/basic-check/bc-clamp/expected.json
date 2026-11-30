@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_clamp.py::test_inside_and_at_the_ends",
+  "grader_tests/test_clamp.py::test_outside_is_limited",
+  "grader_tests/test_clamp.py::test_low_above_high_raises"
+]

@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_unique.py::test_keeps_first_seen_order",
+  "grader_tests/test_unique.py::test_key_function",
+  "grader_tests/test_unique.py::test_empty"
+]

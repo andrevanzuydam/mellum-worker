@@ -115,3 +115,9 @@ def test_a_takeover_run_counts_only_when_tests_and_quality_both_pass():
     assert not takeover_run_ok({"passed": False, "tests_passed": True, "quality_ok": False})
     assert not takeover_run_ok({"passed": False, "tests_passed": False, "quality_ok": True})
     assert not takeover_run_ok({})
+
+
+def test_the_basic_coding_check_is_never_trained_on():
+    from build_sft import held_out
+    assert held_out("bc-clamp") and held_out("bc-temperature")
+    assert not held_out("e-word-freq-line-1")

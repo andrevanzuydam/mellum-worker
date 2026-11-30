@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_roman.py::test_simple_and_subtractive",
+  "grader_tests/test_roman.py::test_large_numbers",
+  "grader_tests/test_roman.py::test_out_of_range_raises"
+]
