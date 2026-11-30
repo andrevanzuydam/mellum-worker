@@ -978,20 +978,27 @@ def _trace_time(value):
 SERVER_REFUSAL = "starts a server in the foreground"
 
 
+def trace_rows(trace: Path) -> list[dict]:
+    """The trace's rows; a line that does not parse (a session cut off mid-write) is skipped, not fatal."""
+    rows = []
+    for line in Path(trace).read_text().splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
+    return rows
+
+
 def surface_record(run: Path) -> dict:
     """The system prompt and tool schemas the run's first request carried, with hashes (empty without a trace)."""
     trace = Path(run) / "trace.jsonl"
-    rows = ([json.loads(line) for line in trace.read_text().splitlines() if line.strip()]
-            if trace.is_file() else [])
-    return request_surface(rows)
+    return request_surface(trace_rows(trace) if trace.is_file() else [])
 
 
 def report(run: Path) -> dict:
-    rows = [
-        json.loads(line)
-        for line in (Path(run) / "trace.jsonl").read_text().splitlines()
-        if line.strip()
-    ]
+    rows = trace_rows(Path(run) / "trace.jsonl")
     final = ""
     inputs = []
     outputs = []

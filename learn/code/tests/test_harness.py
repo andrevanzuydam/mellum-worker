@@ -1420,3 +1420,13 @@ def test_served_model_on_a_server_without_props_or_unreachable_is_partial_not_an
     finally:
         stop()
     assert harness.served_model("http://127.0.0.1:9/v1") == {"base_url": "http://127.0.0.1:9/v1"}
+
+
+def test_a_half_written_trace_line_does_not_break_the_report(tmp_path):
+    """A session cut off mid-write leaves a last line that does not parse; the report reads the rest."""
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    good = {"type": "provider_request", "request": 1}
+    (run_dir / "trace.jsonl").write_text(json.dumps(good) + "\n" + '{"type": "message_end", "message": {"cont')
+    assert harness.report(run_dir)["requests"] == 1
+    assert harness.surface_record(run_dir) == harness.request_surface([good])
