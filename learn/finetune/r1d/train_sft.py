@@ -13,6 +13,7 @@ is `<｜tool▁calls▁begin｜>` (a call starting), how often the model ranks i
 import argparse
 import json
 import random
+import re
 import sys
 import time
 from pathlib import Path
@@ -86,6 +87,19 @@ def repeat_calls(rows, names, times):
     return out
 
 
+def repeat_matching(rows, pattern, times):
+    """rows, with each row whose tool calls (not its thinking) match `pattern` present `times` times in all."""
+    if not pattern:
+        return list(rows)
+    rx = re.compile(pattern)
+    out = list(rows)
+    for r in rows:
+        _, sep, calls = r["completion"].partition("<｜tool▁sep｜>")
+        if sep and rx.search(calls):
+            out += [r] * (times - 1)
+    return out
+
+
 def keep_modes(rows, modes):
     """Only the rows of the named thinking modes ("on", "off"); every row when `modes` is empty."""
     return [r for r in rows if not modes or r.get("mode") in modes]
@@ -111,6 +125,8 @@ def main():
     ap.add_argument("--data", action="append", required=True,
                     help="a pair set; repeat to mix several; dir@N takes N rows of it, sampled with --seed")
     ap.add_argument("--repeat-calls", default="", help="comma list of tools, e.g. edit,write: weight steps that call them")
+    ap.add_argument("--repeat-match", default="", help="regex on a row's tool calls: weight rows that match it")
+    ap.add_argument("--repeat-match-times", type=int, default=1, help="how many times in all each matching row appears")
     ap.add_argument("--modes", default="", help="comma list of thinking modes to keep, e.g. on (empty: all)")
     ap.add_argument("--repeat-times", type=int, default=1, help="how many times in all each such training row appears")
     ap.add_argument("--out", required=True)
@@ -173,6 +189,7 @@ def main():
     train, valid = keep_modes(train, modes), keep_modes(valid, modes)
     names = {x for x in a.repeat_calls.split(",") if x}
     train = repeat_calls(train, names, a.repeat_times)
+    train = repeat_matching(train, a.repeat_match, a.repeat_match_times)
     train = pick_examples(train, a.seed, a.start_example, a.examples)
     valid = random.Random(1).sample(valid, min(a.eval_n, len(valid)))
     # the marker check needs examples that start a call

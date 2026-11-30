@@ -91,3 +91,17 @@ def test_keep_modes_drops_rows_of_other_thinking_modes():
     on, off = {"mode": "on"}, {"mode": "off"}
     assert keep_modes([on, off, on], {"on"}) == [on, on]
     assert keep_modes([on, off], set()) == [on, off]
+
+
+def test_repeat_matching_weights_rows_whose_tool_call_has_an_escaped_empty_string():
+    from train_sft import repeat_matching
+    sep = "<｜tool▁sep｜>write\n```json\n"
+    empty = {"completion": 'think \\"\\" here\n</think>' + sep + '{"content":"x = \\"\\"\\n"}\n```'}
+    triple = {"completion": sep + '{"content":"\\"\\"\\"Doc.\\"\\"\\"\\n"}\n```'}
+    plain = {"completion": sep + '{"content":"x = 1\\n"}\n```'}
+    rows = [empty, triple, plain]
+    out = repeat_matching(rows, r'(?<!\\")\\"\\"(?!\\")', 3)
+    assert out.count(empty) == 3 and out.count(triple) == 1 and out.count(plain) == 1
+    assert repeat_matching(rows, "", 3) == rows
+    thinking_only = {"completion": 'x = \\"\\"\n</think>no call'}
+    assert repeat_matching([thinking_only], r'(?<!\\")\\"\\"(?!\\")', 3) == [thinking_only]
