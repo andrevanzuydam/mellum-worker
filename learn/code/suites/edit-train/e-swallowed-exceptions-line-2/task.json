@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "errors", "exercise": "line", "from": "tt-swallowed-exceptions", "change": "line 23: dropped `try:`"}

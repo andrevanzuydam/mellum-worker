@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "files", "exercise": "line", "from": "tt-safe-writer", "change": "line 17: dropped `target.parent.mkdir(parents=True, exist_ok=True)`"}

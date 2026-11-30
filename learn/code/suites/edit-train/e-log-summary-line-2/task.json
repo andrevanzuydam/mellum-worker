@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "logs", "exercise": "line", "from": "tt-log-summary", "change": "line 14: dropped `with open(path, encoding=\"utf-8\") as handle:`"}

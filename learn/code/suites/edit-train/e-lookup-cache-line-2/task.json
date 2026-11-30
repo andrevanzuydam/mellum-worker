@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "caching", "exercise": "line", "from": "tt-lookup-cache", "change": "line 13: dropped `key = (args, tuple(sorted(kwargs.items())))`"}

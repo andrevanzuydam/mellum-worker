@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "errors", "exercise": "import", "from": "tt-swallowed-exceptions", "change": "line 2: dropped `from dataclasses import dataclass`"}

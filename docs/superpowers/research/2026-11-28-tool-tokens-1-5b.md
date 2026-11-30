@@ -49,6 +49,19 @@ expected) before the fix.
 
 ## Log
 
+- 2026-11-30: takeover-t1 acts, but imprecisely. Measured on the 4-task student-only edit check (thinking off,
+  n=1 each): 0/4 passed, as before training, but the student now tries to change files in every task (132
+  change attempts, 27 applied) where sft-v3-u900 made none. Of the failed edits: 27 gave text that matched
+  nothing (in one case a continuation line indented 14 spaces where the file has 12), 13 replaced a line with
+  itself, 2 had a wrong path; 24 writes were cut off at the output limit. Two runs left a module importing
+  itself. Easy screen, 4 arms (`runs/2026-11-30-r1d-t1-easy`): all failed; both repeat-loops arms stopped
+  on an empty first reply, the thinking-off arm said "Implementation complete." after 7 looks and no write
+  (the 2026-11-28 arm made 45 calls). Theory, not measured: the edit exercises are short runs that end on a
+  done message, and that text-only step is 9% of the new data, so it learnt to stop early. Response: a failed
+  edit or write is now a take-over point (`change-failed`), so the teacher's recovery from the student's own
+  miss becomes data; 66 more edit exercises (171 in all); `runs/2026-11-30-takeover-edit-b2` queued with
+  takeover-t1 as the student. Known issue: rebuilding edit-train with a different `--per-kind` does not keep
+  the existing exercises, so the 66 were added beside the 105 rather than by a rebuild.
 - 2026-11-29: take-over data for the edit lesson. Batch 2 (7 `scratch-train` tasks x 6, spec location and
   wording rotated) passed 12 of 42 strictly. The 105 edit exercises passed 94 strictly, and the teacher took
   over all 105: the student finished no edit on its own, even with 4 looks allowed. Measured: of the teacher's

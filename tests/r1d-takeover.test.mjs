@@ -63,6 +63,21 @@ test("a bash command that writes a file counts as a change", () => {
 	assert.equal(d.see(result("read", { path: "app.py" })), null);
 });
 
+test("a change that fails is a mistake point the first time: no match, no change, a bad path, a cut-off call", () => {
+	const texts = [
+		"Could not find the exact text in a.py. The old text must match exactly including all whitespace and newlines.",
+		"No changes made to a.py. The replacement produced identical content.",
+		"ENOENT: no such file or directory, mkdir '/tests'",
+		'Tool call "write" was not executed: the response hit the output token limit, so its arguments may be truncated',
+	];
+	for (const [i, text] of texts.entries()) {
+		const d = createMistakeDetector();
+		const tool = i % 2 ? "write" : "edit";
+		assert.equal(d.see(result(tool, { path: "a.py" }, { isError: true, text })), "change-failed", text);
+	}
+});
+
+
 function fakePi() {
 	const handlers = {};
 	const pi = {

@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "text", "exercise": "import", "from": "tt-word-freq", "change": "line 5: dropped `from collections import Counter`"}

@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "config", "exercise": "line", "from": "tt-config-env-override", "change": "line 13: dropped `for name, (attr, convert) in OVERRIDES.items():`"}

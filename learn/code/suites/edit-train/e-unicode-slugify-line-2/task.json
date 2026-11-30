@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "unicode", "exercise": "line", "from": "tt-unicode-slugify", "change": "line 10: dropped `return re.sub(r\"[^a-z0-9]+\", \"-\", ascii_only.lower()).strip(\"-\")`"}

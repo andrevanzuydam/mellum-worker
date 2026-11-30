@@ -1,0 +1,13 @@
+"""Environment-variable overrides for the loaded settings."""
+
+# variable name -> (Settings attribute, converter)
+OVERRIDES = {
+    "APP_HOST": ("host", str),
+    "APP_PORT": ("port", int),
+    "APP_DB_PATH": ("db_path", str),
+    "APP_TIMEOUT": ("timeout", float),
+}
+
+
+def apply_overrides(settings, env):
+    return settings

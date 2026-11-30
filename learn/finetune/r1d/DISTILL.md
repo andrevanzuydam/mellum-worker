@@ -36,6 +36,7 @@ The AgentClinic family (`easy`, `medium`, `hard`, and Satyrn's `agentclinic-*`),
 | 2026-11-28 | `runs/2026-11-28-takeover-b1` | 7 scratch-train (spec in `specs/` for all) | 3 | **take-over**: the student (sft-v3-u900, llama.cpp) runs until its first mistake, then Mellum (lab) answers in the same session (`r1d/takeover.ts`, profile `profile-r1d-takeover`); thinking on; 3 parallel | 21 runs; 19 taken over (2 never tripped a mistake point); 16 passed the hidden tests, 9 passed tests and quality checks (7 failed complexity or lint); 0 tool calls left inside thinking |
 | 2026-11-29 | `runs/2026-11-29-takeover-b2` | 7 scratch-train, spec location and wording rotated | 6 | take-over, as b1 | 42 runs; 41 taken over; 12 passed tests and quality (sc-csv-dedupe and sc-safe-writer 0/6) |
 | 2026-11-29 | `runs/2026-11-29-takeover-edit-b1` | 105 edit-train exercises (inline, line, import, stub, find, rename) | 1 | take-over, `TAKEOVER_LOOKS=4` | 105 taken over (the student finished none itself); 94 passed tests and quality: find 15/20, import 18/19, inline 17/18, line 19/20, rename 7/7, stub 18/21 |
+| 2026-11-30 | `runs/2026-11-30-takeover-edit-b2` | 171 edit-train exercises (105 from b1 + 66 new) | 1 | take-over with takeover-t1 as the student; a failed edit or write is now a take-over point | queued |
 | 2026-11-28 | `runs/2026-11-28-teacher-smoke` | py3.14-zstd-bytes | 1 | as above | plumbing check: 19 requests, 17 calls, 2 errors; task failed (API unknown to the teacher) |
 
 ## Data sets built from it
@@ -52,4 +53,4 @@ The AgentClinic family (`easy`, `medium`, `hard`, and Satyrn's `agentclinic-*`),
 
 | Date | Adapters | Start | Data | Settings | Result |
 |---|---|---|---|---|---|
-| 2026-11-29 | `adapters_r1d_takeover_t1` | `adapters_r1d_sft_v2_rest/0900` | `data_takeover_edit_b1` + `data_takeover_b1` + `data_takeover_b2` + 1,000 rows of `data_sft_v2` (replay) | `--repeat-calls edit,write --repeat-times 3` (applies to the replay rows too); 4,704 rows, 23.4M tokens; rank 8, lr 1e-4, accum 4; script `out/r1d-takeover-t1.sh` (local, not committed) | running; update 0: val loss 0.636, marker rate 38/38 |
+| 2026-11-29 | `adapters_r1d_takeover_t1` | `adapters_r1d_sft_v2_rest/0900` | `data_takeover_edit_b1` + `data_takeover_b1` + `data_takeover_b2` + 1,000 rows of `data_sft_v2` (replay) | `--repeat-calls edit,write --repeat-times 3` (applies to the replay rows too); 4,704 rows, 23.4M tokens; rank 8, lr 1e-4, accum 4; script `out/r1d-takeover-t1.sh` (local, not committed) | done, 1,176 updates; val loss 0.636 to 0.620, marker rate 38/38 at the end; fused as `takeover-t1-Q8_0.gguf`; edit check 0/4 but edits in every task; Easy 0/4 arms |

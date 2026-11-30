@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "cli", "exercise": "line", "from": "tt-cli-limit-format", "change": "line 19: dropped `parser.add_argument(\"--format\", choices=[\"text\", \"json\"], default=\"text\", help=\"output format\")`"}

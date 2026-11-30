@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "markdown", "exercise": "line", "from": "tt-md-table", "change": "line 34: dropped `align = align or {}`"}

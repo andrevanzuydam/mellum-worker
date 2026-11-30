@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "text", "exercise": "line", "from": "tt-word-freq", "change": "line 20: dropped `with open(path, encoding=\"utf-8\") as handle:`"}

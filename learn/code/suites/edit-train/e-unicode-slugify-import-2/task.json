@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "unicode", "exercise": "import", "from": "tt-unicode-slugify", "change": "line 3: dropped `import unicodedata`"}

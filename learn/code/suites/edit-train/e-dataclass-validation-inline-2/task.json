@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "validation", "exercise": "inline", "from": "tt-dataclass-validation", "change": "line 15: And -> Or"}

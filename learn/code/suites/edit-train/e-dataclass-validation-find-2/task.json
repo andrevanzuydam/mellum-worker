@@ -1,0 +1,1 @@
+{"python": "3.13", "kind": "fix", "pep": "none", "theme": "validation", "exercise": "find", "from": "tt-dataclass-validation", "change": "line 12: Is -> IsNot"}

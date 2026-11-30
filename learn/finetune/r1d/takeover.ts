@@ -10,6 +10,8 @@
  *   - missing-file: a read of a file that does not exist (the student hunts instead of writing it);
  *   - shell-syntax: bash reports a syntax error (Python sent to the shell, and the like);
  *   - repeated-failure: the same call failing a second time;
+ *   - change-failed: an edit or write that fails (text that matches nothing, a change that changes nothing, a bad
+ *     path, a call cut off at the output limit), so the teacher shows the recovery from the student's own miss;
  *   - no-change-yet: `looksBeforeChange` look calls in a row with no file written or edited yet.
  * A failing test run is normal work and is not a mistake.
  *
@@ -35,6 +37,7 @@ export function createMistakeDetector({ looksBeforeChange = 8 }: { looksBeforeCh
 			if (r.toolName === "bash" && /syntax error near unexpected token|syntax error: unexpected/i.test(r.text)) {
 				return "shell-syntax";
 			}
+			if (CHANGE_TOOLS.has(r.toolName) && r.isError) return "change-failed";
 			const command = String(r.input?.command ?? "");
 			if (CHANGE_TOOLS.has(r.toolName) || (r.toolName === "bash" && WRITES_A_FILE.test(command))) {
 				changed = true;
