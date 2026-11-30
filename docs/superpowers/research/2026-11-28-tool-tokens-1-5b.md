@@ -49,6 +49,24 @@ expected) before the fix.
 
 ## Log
 
+- 2026-11-30: where the basic-check misses come from (`runs/2026-11-30-basic-check`, every call classified from
+  the traces, each grader rerun on the module left behind). Measured:
+  - **It knows the code but does not create the file.** takeover-t2 with thinking off left the module in 1 of
+    8 tasks. Its first change in bc-clamp was an `edit` of the missing `clamp.py` whose old and new text were
+    both a correct `clamp`; after ENOENT it went back to looking. Edits on a missing file: t1-off 42, t2-off 15.
+    `write` calls: t1-off 31, t2-off 2. The t2 data has `write` as the first call in 1% of rows.
+  - **What it writes often does not import.** Of 21 modules left at the root (all arms), 9 fail on import.
+    4 are unterminated strings where an empty string should be (`runs ="`, `runs == """`); others have
+    `def test ClampLow`, a module importing itself, or a missing `Any` import.
+  - **Wrong contents or names.** `stats.py` held `test_median` instead of `median`; one `clamp.py` was a test
+    class with no `clamp`; `chunks.py` defined `chunks` where the spec says `chunk`; `clamp/` was made as a
+    folder. 5 modules imported and still failed tests on logic (`unique` without `key=`, for one).
+  - **Quotes break the shell too.** t2-off made 121 shell syntax errors, 108 of them the same malformed `grep`
+    with a stray `"""` repeated in one run (`guard/repeat-loops` was not on in this check).
+  Theory, not measured: two levers follow. Creating a file needs `write` rows in the mix again (the edit
+  sets taught it to edit, and it now edits files that do not exist). Quote characters are where the code
+  breaks, in files and in commands, which fits the JSON escaping risk noted on 2026-11-28: code inside a JSON
+  argument carries every `"` as `\"`, and an empty string as `\"\"`.
 - 2026-11-30: takeover-t2 did not move the student. The basic check (`suites/basic-check`, 8 held-out
   write-a-function tasks, thinking on and off, n=1 each, `runs/2026-11-30-basic-check`) scored: sft-v3-u900 0/16
   on the hidden tests; takeover-t1 2/16 (bc-clamp strict with thinking off; bc-chunk passed the tests but failed
