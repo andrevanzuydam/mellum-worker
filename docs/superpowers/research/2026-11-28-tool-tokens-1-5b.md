@@ -49,6 +49,18 @@ expected) before the fix.
 
 ## Log
 
+- 2026-12-01: Mellum's tokenizer on the same tool calls (`mellum21-12b-thinking-6bit/tokenizer.json`, 1,911
+  calls from the take-over and sft_v2 sets). Mellum's vocabulary has no `\n` token, so not one escaped newline is a
+  single token; `\"` and `\\` exist (ids 1557, 2421). Its tool calls are JSON in `<tool_call>` tags, so the same
+  escapes apply. Token counts: a first comparison read 146,314 against 84,345 (1.7x), but that counted DeepSeek's
+  call markers, one token each for the 1.5B and about eleven for Mellum, which writes its own `<tool_call>` tags;
+  the markers were 57,358 of the 61,969 gap. Text alone: 87,042 against 78,609 (1.11x); long string arguments
+  decoded to plain code 1.18x; English prose 1.06x. The cause is the split rule: Mellum uses GPT-2's byte-level
+  pattern with digits split singly, where a punctuation mark can never join the word after it (`_` `total`,
+  `.` `value`, `(` `items`, `\` `n`), while Qwen's lets one leading mark join (`_total`, `.value`, `(items`); the
+  calls hold 41,891 such places. Mellum's vocabulary is also smaller (98,304, no spare rows). Adding the escape
+  tokens changes either tokenizer's count by about 1% (1.5B +1.1%, Mellum +0.8%), so they're a quality lever, not a
+  speed one.
 - 2026-12-01: every JSON escape as a whole token, not only quotes (u900-esc, prepared). Measured over 1,438 tool
   calls (every fifth row of `data_takeover_edit_b2` and `data_sft_v2`): the escaped newline is the commonest escape
   and over half of them fuse with the character before (`\`+`ndef` 465, `)\`+`n` 427, `:\`+`n` 385, `):\` 211,
