@@ -92,6 +92,34 @@ the character before them:
 The model never sees a stable unit to count. The ```` ```json ```` fence around each call is fine: it always
 sits in the same place and always splits the same way.
 
+### A 12B model has it too
+
+Mellum 2.1's tokenizer has no `\n` token at all, and it fuses quotes with brackets and commas (`(\"`, `\")`,
+`\",`). Mellum copes better, because it's bigger, but escapes still cost it. An edit probe
+([`r1d/edit_probe.py`](https://github.com/andrevanzuydam/mellum-worker/blob/main/learn/finetune/r1d/edit_probe.py))
+hands the model a file in a `read` result and asks for one small `edit`. The score is whether its `oldText` is
+found once in the file, out of 20:
+
+| Task | Lab Mellum, off | Lab Mellum, on | Tsunami, off | Tsunami, on |
+| --- | --- | --- | --- | --- |
+| plain code | 20 | 20 | 20 | 20 |
+| docstring | 0 (20 left as text) | 15 (5 left as text) | 20 (5 broke the file) | 19 |
+| regex | 3 (17 no call) | 7 (12 no call) | 17 | 2 (15 no call) |
+| string escapes | 16 of 18 | 1 of 18 | 8 | 3 |
+| blank lines | 16 (4 no call) | 18 | 12 (8 no call) | 19 |
+
+"Off" and "on" are the thinking setting. Lab Mellum runs on vLLM, and Tsunami, the tuned Mellum, on llama.cpp.
+Three escape failures show up:
+
+- **A call left as text.** Lab Mellum wrote Python inside the call's JSON (`"oldText": """…"""`, `r"\\d"`, a
+  lone `\d`). The server's parser couldn't read it, so the call came back as reply text and the step was lost.
+- **A tab for `\t`.** The file holds the two characters backslash and t. The model wrote the JSON escape `"\t"`,
+  which is a real tab, so the text it quoted isn't in the file. Both models made this mistake on both servers:
+  17 of 18 for lab Mellum with thinking on, 12 and 11 of 20 for Tsunami.
+- **Thinking that runs out.** In 8 more tries of Tsunami's regex edit with thinking on, 5 hit the 6,000-token
+  cap while still reasoning and 1 hit it partway through the call. The reasoning was spent drafting `\\d`
+  against `\d`, ending with lines like "I'm really not sure". Only 2 made the call, at 2,471 and 3,671 tokens.
+
 ## Solution
 
 **Badge:** `conjecture`
@@ -118,6 +146,28 @@ ESCAPE_TOKENS = QUOTE_TOKENS + ['\\\\', '\\n', '\\t']
 PLAIN_TOKENS = set(TOOL_TOKENS) | set(ESCAPE_TOKENS)
 ```
 
+### Catching a call left as text
+
+One of the three failures can be fixed in the harness, with no training. The remedy unit
+`context/repair-tool-calls` watches each reply. When it finds a `<tool_call>` block the server couldn't parse, it
+turns the Python strings into JSON strings and makes the block a real tool call. It's in the base preset, so
+every tier loads it. Its core, from
+[`extensions/mellum-call-repair.ts`](https://github.com/andrevanzuydam/mellum-worker/blob/e4e25388/extensions/mellum-call-repair.ts):
+
+```ts
+/** The text a Python string body holds: the usual backslash escapes read, any other backslash kept. A raw
+ * string is read the same way, because the model writes them with JSON's doubled backslashes (`r"\\d"`). */
+function unescape(body: string): string {
+	const map: Record<string, string> = { n: "\n", t: "\t", r: "\r", "\\": "\\", '"': '"', "'": "'" };
+	return body.replace(/\\([\s\S])/g, (all, c: string) => map[c] ?? all);
+}
+```
+
+The other two failures can't be caught this way. A tab for `\t` is valid JSON with the wrong meaning, and the
+runaway happens before any call exists.
+
+### The token code
+
 A token that is already in the vocabulary keeps its id
 ([L37-L41](https://github.com/andrevanzuydam/mellum-worker/blob/cb3bb2bd/learn/finetune/r1d/add_tokens.py#L37-L41)):
 
@@ -143,9 +193,19 @@ settings, and changes only the tokenizer. Its probe and basic check will fill th
 | basic-check | u900-t3 (before) | 1/16 | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | basic-check | u900-esc (after) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
+For the repair unit, 12 calls lab Mellum had left as text were replayed through it. It repaired all 12, and
+each one's `oldText` was found once in the file. On Easy, three times each with the repair loaded, it fired
+0 times:
+
+| Suite | Arm | Passes | Turns | Failed checks | Tool errors | Context | Wall | Output tokens | Nudges |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Easy | lab Mellum, repair loaded | 3/3 | 26, 76, 71 | 0 | 4, 24, 14 | n/a | 127 to 177 s | n/a | 0 repairs |
+| Easy | Tsunami, repair loaded | 3/3 | 19, 30, 22 | 0 | 1, 2, 0 | n/a | 65 to 141 s | n/a | 0 repairs |
+
 ### Quality and budget
 
-Nothing has moved yet. The cost is one retrain of about 5.5 hours and one new embedding row.
+Nothing has moved yet. The token fix costs one retrain of about 5.5 hours and one new embedding row. The repair
+unit costs nothing when it doesn't fire, and on Easy it didn't, so Easy can't show whether it helps.
 
 ### Checks
 
@@ -175,6 +235,11 @@ to. The tool-call markers had the same trouble until they became tokens. The ope
 model learns the escapes cleanly once they're whole, without giving back the habit of acting that the
 take-over data gave it.
 
+It isn't only a small-model problem. A 12B model that passes Easy every time still writes a tab for `\t`, still
+loses calls by writing Python inside JSON, and can spend its whole thinking budget counting backslashes in a
+one-line regex edit. The probe evidence for Mellum is `screen` too, and its two servers differ, so the table
+compares failure shapes, not models.
+
 ### What to try next
 
 - **Run `u900-esc`.** It targets the probe's docstring row first, then the basic check's passes. The quality risk is the fresh row for `\"\"\"`, which starts untrained.
@@ -195,3 +260,5 @@ uv run --with mlx --with tokenizers --with numpy python learn/finetune/r1d/add_t
     - Reweighting the rows moved the failure between empty strings and docstrings and fixed neither (one screen per model, n = 20 per task).
     - `add_tokens.py --escapes` makes every JSON escape one token, at its existing id where it has one. llama.cpp agrees on the ids.
     - Whether that fixes the code the model writes is unmeasured until `u900-esc` runs.
+    - Mellum has the same trouble: calls left as text, a tab written for `\t`, and thinking that runs out over backslashes (edit probe, n = 20 per task, screen).
+    - `context/repair-tool-calls` turns a call left as text back into a tool call: 12 of 12 replayed calls repaired, 0 fires on Easy.
