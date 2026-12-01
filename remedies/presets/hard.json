@@ -5,6 +5,7 @@
   "prompt/verify-the-spec",
   "guard/no-live-server",
   "context/repair-tool-calls",
+  "tool/edit-escape-fallback",
   "guard/repeat-loops",
   "guard/outside-workspace",
   "guard/exists",

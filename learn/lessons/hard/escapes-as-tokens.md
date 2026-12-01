@@ -168,7 +168,7 @@ A tab for `\t` is valid JSON with the wrong meaning, so it needs the file to dec
 other escape readings (a tab as backslash-t, backslash-n as a newline, doubled backslashes as single). If exactly
 one is in the file once, the edit uses that reading, with the new text read the same way, and the result tells
 the model what changed. It steps back when the new text would leave a quote open, so a bad edit still fails and
-the model tries again. It's opt-in, not in the base preset. The thinking runaway can't be caught this way: it
+the model tries again. It's in the base preset, so every tier loads it, though no suite has measured it yet. The thinking runaway can't be caught this way: it
 happens before any call exists.
 
 ### The token code

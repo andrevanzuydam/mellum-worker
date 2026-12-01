@@ -57,6 +57,9 @@ expected) before the fix.
   of 177 edits with an old text not found once (against the file as last read), it fixed 1. Lab Mellum was not
   reachable for its own replay. The lab misses in sessions are mostly the file misremembered, which no escape
   reading fixes.
+- 2026-12-01: at the user's call, `tool/edit-escape-fallback` moved into `baseline-worker` (and so every tier),
+  right after `context/repair-tool-calls`. Unmeasured on a suite; it acts only when an edit's old text is not in
+  the file once and exactly one other escape reading is.
 - 2026-12-01: why Tsunami's regex edits end with no call (thinking on). Eight fresh tries, full replies kept: 5 hit
   the probe's 6,000-token cap inside the reasoning with no call, 1 hit the cap with a call cut short, and 2 made the
   call (2,471 and 3,671 tokens; a third call at 5,122). The reasoning is spent counting backslashes: how to write

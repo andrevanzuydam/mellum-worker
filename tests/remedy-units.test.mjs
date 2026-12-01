@@ -327,10 +327,12 @@ const presetOf = (name) => JSON.parse(readFileSync(new URL(`../remedies/presets/
 
 // 2026-12-01: context/repair-tool-calls joins the base unmeasured, at the user's call: it repairs serving output
 // (a call the server could not parse), like repair-think-tags, and does nothing when every call parses.
-test("baseline-worker is the tested base: the Easy units plus no-live-server, and the tool-call repair", () => {
+// 2026-12-01: tool/edit-escape-fallback joins the base unmeasured, at the user's call: it acts only on an edit whose
+// old text is not in the file once, and steps back when it can't pick one reading.
+test("baseline-worker is the tested base: the Easy units plus no-live-server, the tool-call repair and the edit escape fallback", () => {
 	assert.deepEqual(presetOf("baseline-worker"), [
 		"prompt/name-the-layout", "prompt/python-developer", "guard/foreground-server", "prompt/verify-the-spec",
-		"guard/no-live-server", "context/repair-tool-calls",
+		"guard/no-live-server", "context/repair-tool-calls", "tool/edit-escape-fallback",
 	]);
 });
 

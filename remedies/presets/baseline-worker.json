@@ -4,5 +4,6 @@
   "guard/foreground-server",
   "prompt/verify-the-spec",
   "guard/no-live-server",
-  "context/repair-tool-calls"
+  "context/repair-tool-calls",
+  "tool/edit-escape-fallback"
 ]
