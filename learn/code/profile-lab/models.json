@@ -2,9 +2,9 @@
   "providers": {
     "lab": {
       "name": "lab vLLM (nvidia-rtx4500)",
-      "baseUrl": "http://192.168.88.99:11490/mellum/v1",
+      "baseUrl": "https://models.andrevanzuydam.com/mellum/v1",
       "api": "openai-completions",
-      "apiKey": "not-needed",
+      "apiKey": "!tr -d '\\n' < ~/.config/models-api-key",
       "models": [
         {
           "id": "mellum",

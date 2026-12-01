@@ -60,6 +60,14 @@ expected) before the fix.
 - 2026-12-01: at the user's call, `tool/edit-escape-fallback` moved into `baseline-worker` (and so every tier),
   right after `context/repair-tool-calls`. Unmeasured on a suite; it acts only when an edit's old text is not in
   the file once and exactly one other escape reading is.
+- 2026-12-01: Easy on lab Mellum with the new base (repair-tool-calls and edit-escape-fallback in `preset:easy`),
+  repeat 3, thinking on, through the public gateway `models.andrevanzuydam.com/mellum/v1` (same vLLM as before;
+  the gateway only clamps the output budget). 3/3 passed: 23, 15 and 184 requests (2, 1 and 58 tool errors);
+  the morning's run without the fallback was 26, 76 and 71. Neither unit fired: 0 repaired calls, 0 fallback
+  notes. The long rep had 22 edits whose old text was not found (the file misremembered, no escape reading
+  matched) and 10 edits the server parsed but whose arguments were not valid JSON: a quote inside a string
+  written without its backslash (`print(\\"Type of app:", type(app))`). That is the escape break again, in a
+  form neither unit covers. n=3 is a screen: the request spread is too wide to read anything into the totals.
 - 2026-12-01: why Tsunami's regex edits end with no call (thinking on). Eight fresh tries, full replies kept: 5 hit
   the probe's 6,000-token cap inside the reasoning with no call, 1 hit the cap with a call cut short, and 2 made the
   call (2,471 and 3,671 tokens; a third call at 5,122). The reasoning is spent counting backslashes: how to write
