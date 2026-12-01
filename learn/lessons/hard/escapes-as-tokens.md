@@ -190,13 +190,30 @@ def new_ids(tok_json, tokens, start):
 
 ### Evidence of the solution
 
-There is no trained arm yet. The run `u900-esc` repeats u900-t3 exactly, with the same data, seed and
-settings, and changes only the tokenizer. Its probe and basic check will fill this table.
+The run `u900-esc` repeated u900-t3 exactly, with the same data, seed and settings, and changed only the
+tokenizer. It was probed every 100 updates and stopped at update 418, because it was getting worse:
+
+| Quote probe task | u900-t3 (final) | esc @100 | esc @200 | esc @300 | esc @400 |
+| --- | --- | --- | --- | --- | --- |
+| No quotes | 20 | 15 | 20 | 20 | 17 |
+| Empty string | 15 | 16 | 17 | 5 | 7 |
+| Docstring | 0 | 3 | 3 | 7 | 2 |
+| Plain strings | 19 | 15 | 20 | 20 | 16 |
+
+Every empty-string failure at update 300 ended `== \"\"\"`: three quotes where two were needed. The training data
+was checked and doesn't teach it (every call's JSON parses, the tokenizer round-trips exactly, and 3 of 2,548 rows
+hold a broken write, none of this shape). The theory is that the `\"\"\"` token sits one backslash away from an
+empty string closed by the JSON quote, `\"\""`, so learning it for docstrings pulled empty strings towards it.
+The validation loss stayed below u900-t3's the whole time, so it didn't show any of this.
+
+`u900-esc1` drops that token: `\"`, `\\`, `\n` and `\t` only, each at its own vocabulary id, so no row is
+added and the only difference from u900-t3 is how escapes are split. Its probe and basic check will fill this
+table.
 
 | Suite | Arm | Passes | Turns | Failed checks | Tool errors | Context | Wall | Output tokens | Nudges |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | basic-check | u900-t3 (before) | 1/16 | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| basic-check | u900-esc (after) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| basic-check | u900-esc1 (after) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 For the fallback unit, 75 of Tsunami's probe edits (thinking off) were replayed through it. String escapes went
 from 10 of 20 found to 15, regex from 17 to 18, and all 6 changed files parse. On the 177 missed edits in the
@@ -251,7 +268,7 @@ compares failure shapes, not models.
 
 ### What to try next
 
-- **Run `u900-esc`.** It targets the probe's docstring row first, then the basic check's passes. The quality risk is the fresh row for `\"\"\"`, which starts untrained.
+- **Run `u900-esc1`.** It targets the probe's docstring row without trading away empty strings, then the basic check's passes. If quotes still swap, the token split isn't the cause.
 - **Write code as raw text instead of a JSON string.** This removes escaping altogether. It needs a template and parser change on the serving side, so it costs more.
 
 ### Run it yourself
@@ -268,6 +285,6 @@ uv run --with mlx --with tokenizers --with numpy python learn/finetune/r1d/add_t
     - In a JSON tool argument, the tokenizer splits each escaped quote and newline by its neighbours; over half the newlines in the training data fused with the character before them.
     - Reweighting the rows moved the failure between empty strings and docstrings and fixed neither (one screen per model, n = 20 per task).
     - `add_tokens.py --escapes` makes every JSON escape one token, at its existing id where it has one. llama.cpp agrees on the ids.
-    - Whether that fixes the code the model writes is unmeasured until `u900-esc` runs.
+    - Whether that fixes the code the model writes is unmeasured until `u900-esc1` runs. `u900-esc`, with a `\"\"\"` token, made empty strings worse.
     - Mellum has the same trouble: calls left as text, a tab written for `\t`, and thinking that runs out over backslashes (edit probe, n = 20 per task, screen).
     - `context/repair-tool-calls` turns a call left as text back into a tool call: 12 of 12 replayed calls repaired, 0 fires on Easy.

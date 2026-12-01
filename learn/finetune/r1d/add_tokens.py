@@ -9,6 +9,7 @@ pieces the marker used to split into; every existing row is left exactly as it w
     uv run --with mlx --with tokenizers --with numpy python r1d/add_tokens.py SRC_HF_DIR OUT_DIR
     uv run --with mlx --with tokenizers --with numpy python r1d/add_tokens.py --quotes SRC_HF_DIR OUT_DIR
     uv run --with mlx --with tokenizers --with numpy python r1d/add_tokens.py --escapes SRC_HF_DIR OUT_DIR
+    uv run --with mlx --with tokenizers --with numpy python r1d/add_tokens.py --escapes-single SRC_HF_DIR OUT_DIR
 """
 import json
 import shutil
@@ -30,6 +31,9 @@ QUOTE_START = START + len(NEW_TOKENS)
 # Every JSON escape the student writes in tool arguments (--escapes): in the data over half the escaped newlines fuse
 # with the character before them. The escaped backslash is needed so `\\\\n` and `\\\\"` keep their meaning.
 ESCAPE_TOKENS = QUOTE_TOKENS + ['\\\\', '\\n', '\\t']
+# The same without the triple (--escapes-single): `\"\"\"` sat one backslash from an empty string closed by the JSON
+# quote, and u900-esc began writing `""` as three quotes. Each escape keeps its vocabulary id, so no row is added.
+SINGLE_ESCAPE_TOKENS = ESCAPE_TOKENS[1:]
 PLAIN_TOKENS = set(TOOL_TOKENS) | set(ESCAPE_TOKENS)
 TEMPLATE = Path(__file__).parent / "deepseek_tools.jinja"
 
@@ -110,5 +114,7 @@ if __name__ == "__main__":
         main(*sys.argv[2:4], tokens=QUOTE_TOKENS, start=QUOTE_START, template=False)
     elif sys.argv[1] == "--escapes":  # likewise, with every JSON escape
         main(*sys.argv[2:4], tokens=ESCAPE_TOKENS, start=QUOTE_START, template=False)
+    elif sys.argv[1] == "--escapes-single":  # every JSON escape, quotes one at a time
+        main(*sys.argv[2:4], tokens=SINGLE_ESCAPE_TOKENS, start=QUOTE_START, template=False)
     else:
         main(*sys.argv[1:3])

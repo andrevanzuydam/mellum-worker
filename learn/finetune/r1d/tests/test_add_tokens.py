@@ -187,3 +187,21 @@ def test_escape_tokens_leave_plain_text_alone():
     old, new, _, _ = escape_tokenizer()
     for text in ["def f(x):\n    return \"a\" + 'b'\n", SAMPLE]:
         assert old.encode(text, add_special_tokens=False).ids == new.encode(text, add_special_tokens=False).ids
+
+
+def test_single_escape_tokens_spell_every_quote_run_one_quote_at_a_time():
+    """With `\\"\\"\\"` as a token, an empty string closed by the JSON quote (`\\"\\""`) sits one backslash from a
+    docstring's quotes, and u900-esc began writing `""` as `\"\"\"` (2026-12-01). Without it, two quotes and
+    three quotes are two and three of the same token, and every escape keeps its vocabulary id: no new row."""
+    from add_tokens import SINGLE_ESCAPE_TOKENS, QUOTE_START, new_ids
+    tok_json = json.loads((V3 / "tokenizer.json").read_text())
+    cfg = json.loads((V3 / "tokenizer_config.json").read_text())
+    assert SINGLE_ESCAPE_TOKENS == ['\\"', '\\\\', '\\n', '\\t']
+    assert new_ids(tok_json, SINGLE_ESCAPE_TOKENS, QUOTE_START) == {}
+    new_json, _ = add_to_tokenizer(tok_json, cfg, SINGLE_ESCAPE_TOKENS, start=QUOTE_START)
+    new, vocab = Tokenizer.from_str(json.dumps(new_json)), tok_json["model"]["vocab"]
+    q = vocab['\\"']
+    for code, quotes in [('return s == \\"\\""', 2), ('\\"\\"\\"Doc.\\"\\"\\"', 6), ('x = \\"\\"\\n', 2), ('\\"\\"\\"\\"', 4)]:
+        ids = new.encode(code, add_special_tokens=False).ids
+        assert ids.count(q) == quotes, (code, new.encode(code, add_special_tokens=False).tokens)
+        assert new.decode(ids, skip_special_tokens=False) == code
