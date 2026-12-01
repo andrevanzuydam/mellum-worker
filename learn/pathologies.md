@@ -53,6 +53,7 @@ entries below.
 | 20 | A weak examiner gate | none. The examiner's gate is a proxy; judge by the hidden grade |
 | 21 | Reasoning returned as speech | `context/repair-think-tags`. A serving fault, repaired at the agent |
 | 22 | Broken escapes in the code it writes | none as a unit. A tokenizer fix (every JSON escape one token) is under test |
+| 23 | A call left as text | `context/repair-tool-calls`. Reads the call and makes it a tool call again |
 
 ## It says it is done and it is not
 
@@ -299,9 +300,22 @@ entries below.
     **Answer:** no unit. Every JSON escape as one token is under test
     ([lesson](lessons/hard/escapes-as-tokens.md)).
 
+23. **A call left as text.** The model writes its tool call as JSON, but puts
+    Python strings in it: `"oldText": """…"""`, `r"\d+"`, or a lone `\d` that
+    JSON does not allow. The server's parser cannot read it, so the whole call
+    comes back as reply text and the step is lost; the session sees a turn
+    with no call. **Seen:** an edit probe on Mellum left a docstring edit as
+    text 20 of 20 times with thinking off, and 5 of 20 with it on; a regex edit
+    5 of 20 with thinking on
+    ([record](https://github.com/andrevanzuydam/mellum-worker/blob/main/docs/superpowers/research/2026-11-28-tool-tokens-1-5b.md)).
+    **Answer:** `context/repair-tool-calls` reads the block, turns the Python
+    strings into JSON strings and makes it a tool call again; on 12 such calls
+    replayed from the probe, all 12 were repaired and their old text found once
+    in the file. In the base preset since 2026-12-01, unmeasured on a suite.
+
 ---
 
 *Provenance: entry 7 comes from Andre's harvest and has no observation here yet;
-entries 1, 2 and 4–22 are drawn from this repository's own records, linked on
+entries 1, 2 and 4–23 are drawn from this repository's own records, linked on
 each line; the strongest are three of three. Collected as runs happened, which is why the list is uneven and why
 it is not a rate.*

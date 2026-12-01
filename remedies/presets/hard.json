@@ -4,6 +4,7 @@
   "guard/foreground-server",
   "prompt/verify-the-spec",
   "guard/no-live-server",
+  "context/repair-tool-calls",
   "guard/repeat-loops",
   "guard/outside-workspace",
   "guard/exists",

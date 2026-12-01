@@ -49,6 +49,27 @@ expected) before the fix.
 
 ## Log
 
+- 2026-12-01: does escaping cost Mellum? Measured three ways; the lab Mellum (vLLM, hermes parser, sampling
+  temperature 1.0, top_p 0.95, top_k 20).
+  - **Teacher-v2 traces** (126 Mellum sessions): 204 of 527 edits errored, 190 of them on an old text not found.
+    Against the file as last read, 133 had lines invented or changed, 29 had every line but different joins, 13
+    differed only in blank lines, 7 were a whole old text double-escaped (a literal `\n`, no newline). Of the 191
+    lines not in the file, by the closest file line: 66 absent, 47 words changed, 40 one to three characters, 23
+    backslashes, 14 quotes (`"""Shell command building.""""`). Of 143 `.py` writes, 15 don't parse, 7 of them
+    escape-shaped; 37 of the 97 Python syntax errors seen in bash output are escape-shaped. Most misses are
+    memory of the file; roughly a quarter of the missed lines are escapes.
+  - **Quote probe** (`r1d/quote_probe.py 20`, now with `PROBE_URL`/`PROBE_MODEL`/`PROBE_SAMPLING`): every write
+    parsed, 20/20 no quotes, 17/17 empty string (3 no call), 20/20 docstring, 20/20 plain string.
+  - **Edit probe** (new, `r1d/edit_probe.py 20`: the file arrives in a `read` result, the model must quote it in
+    `edit`; found = every oldText found once). Thinking off: plain 20/20; docstring 0, all 20 calls left as reply
+    text; regex 3 found, 17 no call; string escapes 16 of 18; blank lines 16 of 16 (4 no call). Thinking on: plain
+    20/20; docstring 15 of 15, 5 left as text; regex 7 of 8, 12 no call (5 as text); string escapes 1 of 18, the 17
+    misses all wrote the JSON escape `"\t"` (a tab) where the file holds backslash-t; blank lines 18 of 20.
+  - **Calls left as text**: the model wrote Python literals in the call's JSON (`"oldText": """…"""`, `r"\\d"`,
+    `""""`, a lone `\d`), the hermes parser gave up, and the call came back as text. `context/repair-tool-calls`
+    (`extensions/mellum-call-repair.ts`) reads such a block and makes it a tool call; on 12 of them replayed from
+    the probe it repaired 12, each oldText found once. It joins the base preset (and so every tier) unmeasured on a
+    suite, at the user's call; it does nothing when every call parses.
 - 2026-12-01: Mellum's tokenizer on the same tool calls (`mellum21-12b-thinking-6bit/tokenizer.json`, 1,911
   calls from the take-over and sft_v2 sets). Mellum's vocabulary has no `\n` token, so not one escaped newline is a
   single token; `\"` and `\\` exist (ids 1557, 2421). Its tool calls are JSON in `<tool_call>` tags, so the same

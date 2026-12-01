@@ -262,6 +262,17 @@ test("context/repair-think-tags turns reasoning returned as <think> text back in
 	assert.equal(pi.fire("message_end", { type: "message_end", message: { role: "assistant", content: [{ type: "text", text: "ok" }] } }), undefined);
 });
 
+test("context/repair-tool-calls turns a call left in the reply text into a tool call, and nothing else", async () => {
+	const pi = fakePi();
+	(await import("../remedies/context/repair-tool-calls.ts")).default(pi);
+	assert.deepEqual(pi.events(), ["message_end"]);
+	const text = '<tool_call>\n{"name": "edit", "arguments": {"path": "a.py", "edits": [{"oldText": """x""", "newText": "y"}]}}\n</tool_call>';
+	const fixed = pi.fire("message_end", { type: "message_end", message: { role: "assistant", stopReason: "stop", content: [{ type: "text", text }] } });
+	assert.equal(fixed.message.content[0].type, "toolCall");
+	assert.deepEqual(fixed.message.content[0].arguments, { path: "a.py", edits: [{ oldText: "x", newText: "y" }] });
+	assert.equal(pi.fire("message_end", { type: "message_end", message: { role: "assistant", content: [{ type: "text", text: "ok" }] } }), undefined);
+});
+
 test("context/trim-tool-output trims a tool result too big for the context and says how to get the rest", async () => {
 	const pi = fakePi();
 	(await import("../remedies/context/trim-tool-output.ts")).default(pi);
@@ -314,10 +325,12 @@ test("nudge/redirect-followed stays quiet on other output, other tools, and afte
 // parity record as pre-thin-worker.
 const presetOf = (name) => JSON.parse(readFileSync(new URL(`../remedies/presets/${name}.json`, import.meta.url), "utf8"));
 
-test("baseline-worker is the tested base: the Easy units plus no-live-server", () => {
+// 2026-12-01: context/repair-tool-calls joins the base unmeasured, at the user's call: it repairs serving output
+// (a call the server could not parse), like repair-think-tags, and does nothing when every call parses.
+test("baseline-worker is the tested base: the Easy units plus no-live-server, and the tool-call repair", () => {
 	assert.deepEqual(presetOf("baseline-worker"), [
 		"prompt/name-the-layout", "prompt/python-developer", "guard/foreground-server", "prompt/verify-the-spec",
-		"guard/no-live-server",
+		"guard/no-live-server", "context/repair-tool-calls",
 	]);
 });
 

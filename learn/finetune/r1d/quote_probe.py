@@ -1,16 +1,20 @@
 """Quote probe: ask the served 1.5B to write one small module, many times, and count files that do not parse.
 
-Same tools shape as Pi's `write`; thinking off; the profile's sampling (temperature 0.6, top_p 0.95).
+Same tools shape as Pi's `write`; thinking off; the profile's sampling (temperature 0.6, top_p 0.95). Another server:
+PROBE_URL, PROBE_MODEL and PROBE_SAMPLING (JSON), e.g. the lab Mellum with its own profile's sampling.
 Tasks differ only in the quotes the code needs. Serve a model on :8091, then
 
     uv run --no-project python learn/finetune/r1d/quote_probe.py 20
 """
 import ast
+import os
 import json
 import sys
 import urllib.request
 
-URL = "http://127.0.0.1:8091/v1/chat/completions"
+URL = os.environ.get("PROBE_URL", "http://127.0.0.1:8091/v1/chat/completions")
+MODEL = os.environ.get("PROBE_MODEL", "r1d")
+SAMPLING = json.loads(os.environ.get("PROBE_SAMPLING", '{"temperature": 0.6, "top_p": 0.95}'))
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 12
 TOOLS = [{"type": "function", "function": {
     "name": "write", "description": "Write content to a file. Creates the file if it does not exist.",
@@ -27,7 +31,7 @@ TASKS = {
 
 
 def ask(prompt):
-    body = {"model": "r1d", "temperature": 0.6, "top_p": 0.95, "max_tokens": 1500, "tools": TOOLS,
+    body = {"model": MODEL, **SAMPLING, "max_tokens": 1500, "tools": TOOLS,
             "chat_template_kwargs": {"enable_thinking": False},
             "messages": [{"role": "system", "content": "You are a coding agent. Use the tools to change files."},
                          {"role": "user", "content": prompt}]}

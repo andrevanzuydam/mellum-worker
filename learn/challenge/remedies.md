@@ -40,6 +40,7 @@ row is one problem and the unit that answers it; the last column is the
 | --- | --- | --- | --- |
 | Reaches for tools it uses badly instead of reading and editing | `context/narrow-tools`: Keeps the seven core tools; drops the rest | part of the Baseline Worker; not measured on its own | `/remedy on context/narrow-tools` |
 | Reasoning comes back as `<think>` text and is fed back as speech | `context/repair-think-tags`: Turns a leading `<think>` reply back into a thinking block | LAN vLLM host: 236 of 244 turns leaked; 0 of 136 on the pinned vLLM 0.32.0 | `/remedy on context/repair-think-tags` |
+| A call written with Python strings in its JSON is left as reply text, and the step is lost | `context/repair-tool-calls`: Reads the `<tool_call>` block, turns its Python strings into JSON strings, and makes it a tool call | edit probe, lab Mellum: docstring edit left as text 20/20 thinking off, 5/20 on (2026-12-01) | `/remedy on context/repair-tool-calls` |
 | Reads more than the context holds, then loses it to compaction | `context/trim-tool-output`: Trims a tool result over 8,000 chars and says how to get the rest | context-overflow screen: 8 notes read whole, 2 compactions, 8 notes read again | `/remedy on context/trim-tool-output` |
 | Follows a long system prompt instead of the files | `context/use-short-prompt`: Swaps in the 643-character worker prompt | screen: 3/3 against 1/3 on Easy (2026-10-29), 3/9 against 3/9 earlier; not decided | `/remedy on context/use-short-prompt` |
 

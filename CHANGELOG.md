@@ -6,6 +6,13 @@ Versions match git tags; pin one in both install lines.
 
 ### Added
 
+- **A `context/repair-tool-calls` remedy unit, in the base preset.** When a model writes a tool call with Python
+  strings in its JSON (`"oldText": """…"""`, `r"\\d"`, a lone `\d`), the server cannot parse it and the call comes
+  back as reply text, so the step is lost. The unit reads the `<tool_call>` block and makes it a tool call again.
+  An edit probe on Mellum left docstring edits as text 20 of 20 times with thinking off and 5 of 20 with it on;
+  12 of 12 such calls replayed were repaired. It is in `baseline-worker` and so every tier, not yet measured on a
+  suite.
+
 - **Lesson H4 · Escapes as Tokens, a pathology entry and two glossary terms.** A fine-tuned small model breaks
   the quotes and newlines in the code it writes through a tool call, because the tokenizer splits each JSON
   escape by its neighbours; the lesson shows the measured splits and the probe, and the tokenizer fix
