@@ -49,6 +49,13 @@ expected) before the fix.
 
 ## Log
 
+- 2026-12-01: why Tsunami's regex edits end with no call (thinking on). Eight fresh tries, full replies kept: 5 hit
+  the probe's 6,000-token cap inside the reasoning with no call, 1 hit the cap with a call cut short, and 2 made the
+  call (2,471 and 3,671 tokens; a third call at 5,122). The reasoning is spent counting backslashes: how to write
+  `r"^\d+\.\d+$"` inside a JSON string, drafts of `\\d` against `\d`, and lines like "I'm really not sure" before
+  the budget runs out. So the regex no-calls are the escape problem showing up as a thinking runaway, not a parser
+  fault. Pi's profile allows 16,384 output tokens, so in a session some of these would finish, at a cost of several
+  thousand tokens for a one-line edit. Theory: whole escape tokens would remove the counting it gets lost in.
 - 2026-12-01: the same on Tsunami (tuned Mellum, Q4_K_M, llama.cpp :8001, sampling 1.0/0.95/20). Not a clean
   comparison with the lab Mellum: different server, parser and quantisation. Edit probe, found of 20, thinking off
   then on: plain 20, 20; docstring 20 (15 parse after the edit), 19; regex 17, 2 (15 no call, 1 bad JSON); string
