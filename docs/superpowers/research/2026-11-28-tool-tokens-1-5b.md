@@ -68,6 +68,14 @@ expected) before the fix.
   matched) and 10 edits the server parsed but whose arguments were not valid JSON: a quote inside a string
   written without its backslash (`print(\\"Type of app:", type(app))`). That is the escape break again, in a
   form neither unit covers. n=3 is a screen: the request spread is too wide to read anything into the totals.
+- 2026-12-01: u900-esc checkpoint probes (quote probe, 20 a task, thinking off; u900-t3 final: 20/15/0/19).
+  Update 100: 15/16/3/15. Update 200: 20/17/3/20. Update 300: 20/5/7/20. A rerun of the empty-string task on
+  checkpoint 300 gave 11/20; all 9 failures end `return s.strip() == \"\"\"`, three quotes where two are needed.
+  Theory: the `\"\"\"` token is one backslash away from an empty string closed by the JSON quote, so learning it
+  for docstrings pulls `""` towards it. Data check on the 2,548 trained rows: every call's JSON parses, the escape
+  tokenizer round-trips 289 of 289 sampled calls exactly with the triple-token count matching, and 3 `.py` writes
+  don't parse (all in the sft-v2 sample, none of them a `""` written as `"""`). The data doesn't teach the
+  mistake; across the four sets empty strings (364 calls) and triple quotes (320) appear about equally.
 - 2026-12-01: why Tsunami's regex edits end with no call (thinking on). Eight fresh tries, full replies kept: 5 hit
   the probe's 6,000-token cap inside the reasoning with no call, 1 hit the cap with a call cut short, and 2 made the
   call (2,471 and 3,671 tokens; a third call at 5,122). The reasoning is spent counting backslashes: how to write
