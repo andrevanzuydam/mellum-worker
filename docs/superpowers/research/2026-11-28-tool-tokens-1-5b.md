@@ -49,6 +49,12 @@ expected) before the fix.
 
 ## Log
 
+- 2026-12-01: Easy with the new base (`runs/2026-12-01-easy-repair`, screen). Mellum on the lab, `preset:easy`
+  (which now loads `context/repair-tool-calls`), thinking on, repeat 3: 3/3 passed, 26, 76 and 71 requests, 4, 24
+  and 14 tool errors, 127 to 177 s. The repair loaded and fired 0 times: no call came back as text, so these passes
+  don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
+  tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
+  act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
 - 2026-12-01: does escaping cost Mellum? Measured three ways; the lab Mellum (vLLM, hermes parser, sampling
   temperature 1.0, top_p 0.95, top_k 20).
   - **Teacher-v2 traces** (126 Mellum sessions): 204 of 527 edits errored, 190 of them on an old text not found.
