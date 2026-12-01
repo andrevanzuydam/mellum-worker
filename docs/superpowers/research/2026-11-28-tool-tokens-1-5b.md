@@ -49,6 +49,14 @@ expected) before the fix.
 
 ## Log
 
+- 2026-12-01: the same on Tsunami (tuned Mellum, Q4_K_M, llama.cpp :8001, sampling 1.0/0.95/20). Not a clean
+  comparison with the lab Mellum: different server, parser and quantisation. Edit probe, found of 20, thinking off
+  then on: plain 20, 20; docstring 20 (15 parse after the edit), 19; regex 17, 2 (15 no call, 1 bad JSON); string
+  escapes 8, 3 (12 and 11 wrote a tab for `\t`; 6 no call with thinking on); blank lines 12 (8 no call), 19. No
+  call came back as `<tool_call>` text, so `context/repair-tool-calls` had nothing to do; the 15 regex no-calls
+  were not read. Easy, `preset:easy`, repeat 3, thinking on: 3/3 passed, 19, 30 and 22 requests, 1, 2 and 0 tool
+  errors, 65 to 141 s (the lab Mellum's three: 26 to 76 requests, 4 to 24 tool errors). The repair fired 0 times.
+  The tab-for-`\t` error is the one escape mistake both models make on every server.
 - 2026-12-01: Easy with the new base (`runs/2026-12-01-easy-repair`, screen). Mellum on the lab, `preset:easy`
   (which now loads `context/repair-tool-calls`), thinking on, repeat 3: 3/3 passed, 26, 76 and 71 requests, 4, 24
   and 14 tool errors, 127 to 177 s. The repair loaded and fired 0 times: no call came back as text, so these passes
