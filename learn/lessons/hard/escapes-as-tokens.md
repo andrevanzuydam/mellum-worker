@@ -163,8 +163,13 @@ function unescape(body: string): string {
 }
 ```
 
-The other two failures can't be caught this way. A tab for `\t` is valid JSON with the wrong meaning, and the
-runaway happens before any call exists.
+A tab for `\t` is valid JSON with the wrong meaning, so it needs the file to decide. A second unit,
+`tool/edit-escape-fallback`, checks an edit before it runs. If the old text isn't in the file once, it tries the
+other escape readings (a tab as backslash-t, backslash-n as a newline, doubled backslashes as single). If exactly
+one is in the file once, the edit uses that reading, with the new text read the same way, and the result tells
+the model what changed. It steps back when the new text would leave a quote open, so a bad edit still fails and
+the model tries again. It's opt-in, not in the base preset. The thinking runaway can't be caught this way: it
+happens before any call exists.
 
 ### The token code
 
@@ -192,6 +197,10 @@ settings, and changes only the tokenizer. Its probe and basic check will fill th
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | basic-check | u900-t3 (before) | 1/16 | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | basic-check | u900-esc (after) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+
+For the fallback unit, 75 of Tsunami's probe edits (thinking off) were replayed through it. String escapes went
+from 10 of 20 found to 15, regex from 17 to 18, and all 6 changed files parse. On the 177 missed edits in the
+teacher traces it fixed 1, because most of those are the file misremembered, not an escape.
 
 For the repair unit, 12 calls lab Mellum had left as text were replayed through it. It repaired all 12, and
 each one's `oldText` was found once in the file. On Easy, three times each with the repair loaded, it fired

@@ -52,7 +52,7 @@ entries below.
 | 19 | A clean build that won't exit | none yet. A finish-nudge once the gate goes green is the candidate |
 | 20 | A weak examiner gate | none. The examiner's gate is a proxy; judge by the hidden grade |
 | 21 | Reasoning returned as speech | `context/repair-think-tags`. A serving fault, repaired at the agent |
-| 22 | Broken escapes in the code it writes | none as a unit. A tokenizer fix (every JSON escape one token) is under test |
+| 22 | Broken escapes in the code it writes | `tool/edit-escape-fallback` for an edit quoted with the wrong escape reading; the tokenizer fix (every JSON escape one token) is under test |
 | 23 | A call left as text | `context/repair-tool-calls`. Reads the call and makes it a tool call again |
 
 ## It says it is done and it is not
@@ -297,7 +297,12 @@ entries below.
     then 0 of 20 after one more round of training; reweighting the data moved
     the break from empty strings to docstrings
     ([record](https://github.com/andrevanzuydam/mellum-worker/blob/main/docs/superpowers/research/2026-11-28-tool-tokens-1-5b.md)).
-    **Answer:** no unit. Every JSON escape as one token is under test
+    **Answer:** `tool/edit-escape-fallback` matches an edit whose old text
+    misses only by an escape (a tab written for backslash-t, backslash-n for a
+    newline), and steps back if the new text would leave a quote open; replayed
+    on 20 Tsunami string-escape edits it took the found count from 10 to 15, but
+    on the teacher traces' 177 misses it fixed 1, since most are the file
+    misremembered. Every JSON escape as one token is under test
     ([lesson](lessons/hard/escapes-as-tokens.md)).
 
 23. **A call left as text.** The model writes its tool call as JSON, but puts

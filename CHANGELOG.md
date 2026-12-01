@@ -6,6 +6,12 @@ Versions match git tags; pin one in both install lines.
 
 ### Added
 
+- **A `tool/edit-escape-fallback` remedy unit (opt-in).** When an edit's old text misses only because an escape
+  was read the wrong way (a tab written for backslash-t, backslash-n for a newline, doubled backslashes), it uses
+  the one other reading found once in the file, reads the new text the same way, and notes the change in the
+  result; it steps back if the new text would leave a quote open. On Tsunami's probe edits it took string-escape
+  edits from 10 of 20 found to 15; on the teacher traces' misses it fixed 1 of 177. Unmeasured on a suite.
+
 - **A `context/repair-tool-calls` remedy unit, in the base preset.** When a model writes a tool call with Python
   strings in its JSON (`"oldText": """…"""`, `r"\\d"`, a lone `\d`), the server cannot parse it and the call comes
   back as reply text, so the step is lost. The unit reads the `<tool_call>` block and makes it a tool call again.

@@ -49,6 +49,14 @@ expected) before the fix.
 
 ## Log
 
+- 2026-12-01: `tool/edit-escape-fallback` (opt-in), built test-first. It replays well where the miss is only an
+  escape and barely at all on real sessions. Tsunami probe edits, thinking off, 75 captured: string escapes 10 of 20
+  found before, 15 after; regex 17 to 18; blank lines 15 of 15 and docstring 20 of 20 unchanged; all 6 changed
+  files parse. A first version also applied 5 string edits whose new text dropped a closing quote (the file stopped
+  parsing), so the unit now steps back when the new text changes either quote count's parity. Teacher-v2 traces:
+  of 177 edits with an old text not found once (against the file as last read), it fixed 1. Lab Mellum was not
+  reachable for its own replay. The lab misses in sessions are mostly the file misremembered, which no escape
+  reading fixes.
 - 2026-12-01: why Tsunami's regex edits end with no call (thinking on). Eight fresh tries, full replies kept: 5 hit
   the probe's 6,000-token cap inside the reasoning with no call, 1 hit the cap with a call cut short, and 2 made the
   call (2,471 and 3,671 tokens; a third call at 5,122). The reasoning is spent counting backslashes: how to write
