@@ -329,6 +329,44 @@ def test_report_separates_a_nudge_from_an_empty_final(tmp_path):
     assert report["empty_finals"] == 1
 
 
+def _end(call_id, text):
+    return {"type": "tool_execution_end", "toolName": "read", "toolCallId": call_id, "isError": True,
+            "result": {"content": [{"type": "text", "text": text}], "details": {}}}
+
+
+def test_report_counts_a_block_from_any_guard(tmp_path):
+    """A guard blocks the call before it runs, so Pi ends it with the reason and no tool_result.
+    Pi's own skips (truncated or invalid arguments) end the same way and are not guard blocks."""
+    run_dir = tmp_path / "r"
+    run_dir.mkdir()
+    _write_trace(run_dir, [
+        {"type": "instance_start", "timestamp": "2026-12-02T12:00:00Z"},
+        {"type": "tool_execution_start", "toolName": "read", "toolCallId": "ran"},
+        {"type": "tool_result", "toolName": "read", "toolCallId": "ran", "isError": True},
+        _end("ran", "ENOENT: no such file or directory"),
+        {"type": "tool_execution_start", "toolName": "read", "toolCallId": "blocked"},
+        _end("blocked", "You have already run this exact read call 5 times with nothing changed."),
+        _end("cut", 'Tool call "read" was not executed: the response hit the output token limit.'),
+        _end("bad", 'Invalid arguments for tool "bash": Unterminated string'),
+        {"type": "message_end", "timestamp": "2026-12-02T12:00:05Z",
+         "message": {"role": "assistant", "content": [{"type": "text", "text": "done"}]}},
+    ])
+    assert harness.report(run_dir)["guard_blocks"] == 1
+
+
+def test_report_counts_a_foreground_refusal_once(tmp_path):
+    run_dir = tmp_path / "r"
+    run_dir.mkdir()
+    refusal = "That starts a server in the foreground; it blocks forever."
+    _write_trace(run_dir, [
+        {"type": "instance_start", "timestamp": "2026-12-02T12:00:00Z"},
+        _end("fg", refusal),
+        {"type": "message_end", "timestamp": "2026-12-02T12:00:03Z",
+         "message": {"role": "toolResult", "toolCallId": "fg", "content": [{"type": "text", "text": refusal}]}},
+    ])
+    assert harness.report(run_dir)["guard_blocks"] == 1
+
+
 def test_report_counts_a_guard_refusal_the_model_was_told_about(tmp_path):
     run_dir = tmp_path / "r"
     run_dir.mkdir()

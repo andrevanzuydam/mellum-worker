@@ -329,6 +329,7 @@ Versions match git tags; pin one in both install lines.
 
 ### Fixed
 
+- `guard_blocks` in a lesson harness run.json now counts a block from any guard. It counted only the foreground-server refusal, so a run where `guard/repeat-loops` blocked 81 calls read 0. A block is now a call Pi ended with no tool result, leaving out Pi's own skips for truncated or invalid arguments.
 - **The `mellum-verify` gate now says why each test fails, not just which.** It used to hand
   back the last 1,200 characters of pytest output. With many tests, that tail was only PASSED and
   FAILED lines, so the worker got names and no reasons. It reran its own green tests and settled

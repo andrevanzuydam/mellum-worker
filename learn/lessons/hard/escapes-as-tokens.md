@@ -251,7 +251,8 @@ just failed:
 | u900-esc1 @50, thinking off | 74% | 67% |
 | u900-esc1 @50, thinking on | 13% | 44% |
 
-`guard_blocks` in run.json reads 0 for all of these, because it counts only the foreground-server refusal.
+`guard_blocks` in run.json read 0 for all of these, because it counted only the foreground-server refusal. It
+now counts every guard's blocks, and a recount of these runs gives the same 86.
 
 For the fallback unit, 75 of Tsunami's probe edits (thinking off) were replayed through it. String escapes went
 from 10 of 20 found to 15, regex from 17 to 18, and all 6 changed files parse. On the 177 missed edits in the

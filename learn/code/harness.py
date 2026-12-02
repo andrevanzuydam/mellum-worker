@@ -976,6 +976,23 @@ def _trace_time(value):
 # the refusal as the model saw it, in a toolResult message. This phrase is that
 # refusal's first sentence; the guard test pins it on the extension side.
 SERVER_REFUSAL = "starts a server in the foreground"
+# Pi ends these calls without running them too, but they are Pi's own skips, not a guard's block.
+PI_SKIPS = ("was not executed: the response hit", "Invalid arguments for tool")
+
+
+def _guard_blocked(rows: list[dict]) -> set:
+    """Calls a guard blocked: Pi ended them with the guard's reason and no tool_result."""
+    ran = {r.get("toolCallId") for r in rows if r.get("type") == "tool_result"}
+    blocked = set()
+    for row in rows:
+        if row.get("type") != "tool_execution_end" or not row.get("isError"):
+            continue
+        if row.get("toolCallId") in ran:
+            continue
+        if any(skip in str((row.get("result") or {}).get("content")) for skip in PI_SKIPS):
+            continue
+        blocked.add(row.get("toolCallId"))
+    return blocked
 
 
 def trace_rows(trace: Path) -> list[dict]:
@@ -1004,7 +1021,8 @@ def report(run: Path) -> dict:
     outputs = []
     times = []
     empties: list[int] = []
-    guard_blocks = 0
+    blocked = _guard_blocked(rows)
+    guard_blocks = len(blocked)
     for index, row in enumerate(rows):
         if (when := _trace_time(row.get("timestamp"))) is not None:
             times.append(when)
@@ -1019,7 +1037,8 @@ def report(run: Path) -> dict:
         if isinstance(value, (int, float)):
             outputs.append(value)
         if (message.get("role") == "toolResult"
-                and SERVER_REFUSAL in str(message.get("content"))):
+                and SERVER_REFUSAL in str(message.get("content"))
+                and message.get("toolCallId") not in blocked):
             guard_blocks += 1
         if message.get("role") != "assistant":
             continue
