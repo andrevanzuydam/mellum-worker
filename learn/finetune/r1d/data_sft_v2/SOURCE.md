@@ -24,3 +24,10 @@ Build output:
 
 Train: 2,552 steps x 2 modes; median 4,304 tokens (on) / 3,856 (off); 4,882 rows end in a tool call; 56% from
 phases that passed. Sources: 2,840 tools-train, 1,474 py-features-train, 790 Satyrn.
+
+## Correction 2026-12-02: empty calls removed
+
+214 of 5838 rows taught a call with empty `{}` arguments. The teacher's JSON did not parse, so Pi
+rejected the call ("Invalid arguments") before it ran, and no tool result marked the step failed. `build_sft.py` now
+skips such a step (`calls_with_no_arguments`, counted as `no-arguments-skipped`). These rows were removed in place;
+a rebuild of `data_takeover_b1` with the gate gave exactly the same rows as the filter.

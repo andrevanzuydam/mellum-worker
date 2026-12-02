@@ -28,3 +28,10 @@ Build output:
 (8%); most bash calls are `python -c` checks of the code just written. The teacher's first step after the switch:
 bash 5 runs, write 2, read 2, so the correction is often a look at the real layout before the write, not the
 write itself.
+
+## Correction 2026-12-02: empty calls removed
+
+18 of 356 rows taught a call with empty `{}` arguments. The teacher's JSON did not parse, so Pi
+rejected the call ("Invalid arguments") before it ran, and no tool result marked the step failed. `build_sft.py` now
+skips such a step (`calls_with_no_arguments`, counted as `no-arguments-skipped`). These rows were removed in place;
+a rebuild of `data_takeover_b1` with the gate gave exactly the same rows as the filter.

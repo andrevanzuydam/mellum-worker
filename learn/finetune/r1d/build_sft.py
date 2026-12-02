@@ -133,6 +133,18 @@ def writes_bad_python(msg):
     return False
 
 
+def calls_with_no_arguments(msg):
+    """True when the step makes a call with no arguments: Pi rejected its JSON before it ran, so it is not a call to copy."""
+    for call in msg.get("tool_calls") or []:
+        raw = (call.get("function") or {}).get("arguments")
+        try:
+            if not json.loads(raw or "{}"):
+                return True
+        except json.JSONDecodeError:
+            return True
+    return False
+
+
 def _bad_call(err):
     from pathology_pairs import shell_shape
     name, is_error, text = err
@@ -228,6 +240,9 @@ def main():
                 bad_py = {i for i in scored if i not in failed and writes_bad_python(msgs[i])}
                 why["bad-python-skipped"] += len(bad_py)
                 failed |= bad_py
+                no_args = {i for i in scored if i not in failed and calls_with_no_arguments(msgs[i])}
+                why["no-arguments-skipped"] += len(no_args)
+                failed |= no_args
                 for ex in examples(msgs, scored, seg["payload"].get("tools"), failed, fmt=fmt):
                     n = len(tok.encode(ex["prompt"] + ex["completion"], add_special_tokens=False).ids)
                     if n > args.budget:

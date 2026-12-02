@@ -24,3 +24,10 @@ Build output:
 First call per training row: bash 1,088 (42%), read 820 (31%), edit 386 (14%), text only 266 (10%), write 28 (1%).
 
 The largest train file is 43 MB, under the 45 MB limit.
+
+## Correction 2026-12-02: empty calls removed
+
+92 of 2866 rows taught a call with empty `{}` arguments. The teacher's JSON did not parse, so Pi
+rejected the call ("Invalid arguments") before it ran, and no tool result marked the step failed. `build_sft.py` now
+skips such a step (`calls_with_no_arguments`, counted as `no-arguments-skipped`). These rows were removed in place;
+a rebuild of `data_takeover_b1` with the gate gave exactly the same rows as the filter.

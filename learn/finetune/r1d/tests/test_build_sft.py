@@ -109,6 +109,18 @@ def test_a_step_that_writes_python_that_does_not_parse_is_bad():
     assert not writes_bad_python({"role": "assistant", "content": "done"})
 
 
+def test_a_call_with_no_arguments_is_never_taught():
+    """Pi rejects a call whose JSON does not parse ("Invalid arguments") before it runs, so no tool
+    result marks it failed, and the next request carries it as `{}`. Taught, it is an empty call."""
+    from build_sft import calls_with_no_arguments
+    empty = {"role": "assistant", "tool_calls": [{"function": {"name": "edit", "arguments": "{}"}}]}
+    blank = {"role": "assistant", "tool_calls": [{"function": {"name": "bash", "arguments": ""}}]}
+    real = {"role": "assistant", "tool_calls": [{"function": {"name": "read", "arguments": '{"path": "a.py"}'}}]}
+    assert calls_with_no_arguments(empty) and calls_with_no_arguments(blank)
+    assert not calls_with_no_arguments(real)
+    assert not calls_with_no_arguments({"role": "assistant", "content": "done"})
+
+
 def test_a_takeover_run_counts_only_when_tests_and_quality_both_pass():
     from build_sft import takeover_run_ok
     assert takeover_run_ok({"passed": True, "tests_passed": True, "quality_ok": True})

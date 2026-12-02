@@ -97,6 +97,14 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-02: the theory that the training data lacks recovery is wrong. In the four sets behind u900-t3
+  (`data_sft_v2`, `data_takeover_b1`, `_b2`, `_edit_b2`), 19 to 28% of rows follow a tool result that is an error,
+  and in all but 26 of 1,850 the next call differs (bash to bash 570, bash to read 290, edit to read 190). Yet the
+  student repeats a failed call 51 to 74% of the time with thinking off, so the gap is not missing examples. A bug
+  turned up instead: 328 of 9,468 rows taught a call with empty `{}` arguments, mostly edit and write. The
+  teacher's JSON had not parsed, Pi rejected it before it ran, and with no tool result the "call succeeded" gate
+  let it through. `build_sft.py` now skips such a step, and the rows are removed from the four sets. The student
+  sends `{}` in under 2% of its basic-check calls, so this is not what floods the runs.
 - 2026-12-02: `guard/repeat-loops` screen on the fixed rig (u900-t3 and esc1 @50, thinking on and off, n=1 a
   suite): 0/8 on every arm, as without it. It blocked 86 calls (81 in esc1 @50 off); the student mostly resent the
   blocked call. Repeat-after-error, without / with: t3 off 51% / 28%, t3 on 21% / 30%, esc1 @50 off 74% / 67%,
