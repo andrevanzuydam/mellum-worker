@@ -238,6 +238,21 @@ with thinking off they make 57 to 542 calls, repeating one command (`uv run pyth
 single result came near its 8,000 characters; the flood is small results repeated. Quotes only matter once a run
 gets as far as writing a file it keeps.
 
+Adding `guard/repeat-loops` to the same remedies (2026-12-02, one run each) didn't change the score: every arm
+still passed 0/8. The guard blocked 86 calls, 81 of them in esc1 @50 with thinking off, and the student mostly
+sent the blocked call again. It can only catch repeated read, ls and find calls, because any bash, edit or write
+clears its count, so the pytest and python floods pass straight through it. The rate of repeating a call that
+just failed:
+
+| Arm | Without the guard | With the guard |
+| --- | --- | --- |
+| u900-t3, thinking off | 51% | 28% |
+| u900-t3, thinking on | 21% | 30% |
+| u900-esc1 @50, thinking off | 74% | 67% |
+| u900-esc1 @50, thinking on | 13% | 44% |
+
+`guard_blocks` in run.json reads 0 for all of these, because it counts only the foreground-server refusal.
+
 For the fallback unit, 75 of Tsunami's probe edits (thinking off) were replayed through it. String escapes went
 from 10 of 20 found to 15, regex from 17 to 18, and all 6 changed files parse. On the 177 missed edits in the
 teacher traces it fixed 1, because most of those are the file misremembered, not an escape.

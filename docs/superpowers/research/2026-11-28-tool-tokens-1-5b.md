@@ -97,6 +97,11 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-02: `guard/repeat-loops` screen on the fixed rig (u900-t3 and esc1 @50, thinking on and off, n=1 a
+  suite): 0/8 on every arm, as without it. It blocked 86 calls (81 in esc1 @50 off); the student mostly resent the
+  blocked call. Repeat-after-error, without / with: t3 off 51% / 28%, t3 on 21% / 30%, esc1 @50 off 74% / 67%,
+  esc1 @50 on 13% / 44%. Bash, edit and write reset its count, so pytest and python floods never trip it. A
+  screen, not a rate. Found on the way: run.json's `guard_blocks` counts only the foreground-server refusal.
 - 2026-12-02: u900-esc1 (no triple token) stopped at update 178. Quote probe (no quotes / empty / docstring /
   plain, of 20): @50 19/19/16/17, @100 16/12/4/18, @150 20/16/11/18, against u900-t3's 20/15/0/19. The tokens fix
   docstrings; empty strings still slip to `== """` now and then. Basic check rig fault found: thinking on and off
