@@ -207,13 +207,36 @@ empty string closed by the JSON quote, `\"\""`, so learning it for docstrings pu
 The validation loss stayed below u900-t3's the whole time, so it didn't show any of this.
 
 `u900-esc1` drops that token: `\"`, `\\`, `\n` and `\t` only, each at its own vocabulary id, so no row is
-added and the only difference from u900-t3 is how escapes are split. Its probe and basic check will fill this
-table.
+added and the only difference from u900-t3 is how escapes are split. It was stopped at update 178, because the probe
+peaked early and wandered after:
+
+| Quote probe task | u900-t3 (final) | esc1 @50 | esc1 @100 | esc1 @150 |
+| --- | --- | --- | --- | --- |
+| No quotes | 20 | 19 | 16 | 20 |
+| Empty string | 15 | 19 | 12 | 16 |
+| Docstring | 0 | 16 | 4 | 11 |
+| Plain strings | 19 | 17 | 18 | 18 |
+
+So the tokens do fix docstrings, from 0 to between 4 and 16 of 20 at every checkpoint. Empty strings still slip to
+three quotes now and then (all 4 misses at update 150 end `== """`), with no shortcut token to blame, so that
+miss is the count of quotes, not how they're split.
+
+The basic check didn't move. Its first runs were also faulty: thinking on and off ran at once against one
+llama-server whose 4 slots shared a single 32,768-token cache, so most runs died with "Context size has been
+exceeded" at 12k to 24k tokens of their own. Rerun with a slot of 32,768 each (`-np 2 -c 65536 --no-kv-unified`, 0
+context errors), on u900-t3's exact remedies, one run per suite:
 
 | Suite | Arm | Passes | Turns | Failed checks | Tool errors | Context | Wall | Output tokens | Nudges |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| basic-check | u900-t3 (before) | 1/16 | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| basic-check | u900-esc1 (after) | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| basic-check | u900-t3, thinking on / off | 0/8, 0/8 | n/a | quality 5 / 1 | 281 / 633 | 32k a slot | n/a | n/a | 0 / 1 |
+| basic-check | u900-esc1 @50, on / off | 0/8, 0/8 | n/a | quality 4 / 0 | 171 / 521 | 32k a slot | n/a | n/a | 0 |
+| basic-check | u900-esc1 @150, on / off | 0/8, 0/8 | n/a | quality 5 / 0 | 158 / 1,018 | 32k a slot | n/a | n/a | 0 |
+
+u900-t3's earlier 1 of 8 came from the faulty rig and didn't repeat. Neither model passes, and the runs show why:
+with thinking off they make 57 to 542 calls, repeating one command (`uv run python -m pytest tests` 126 times,
+`/usr/bin/python` 143 times) or rereading one file (152 times). `context/trim-tool-output` never fired, because no
+single result came near its 8,000 characters; the flood is small results repeated. Quotes only matter once a run
+gets as far as writing a file it keeps.
 
 For the fallback unit, 75 of Tsunami's probe edits (thinking off) were replayed through it. String escapes went
 from 10 of 20 found to 15, regex from 17 to 18, and all 6 changed files parse. On the 177 missed edits in the
