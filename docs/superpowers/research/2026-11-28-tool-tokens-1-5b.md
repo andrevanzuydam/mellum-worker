@@ -97,6 +97,17 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-03: why u900-t3 fails the basic check, read from the 16 collapse-cycles sessions (grader re-run on each
+  workspace). Thinking off, 0/8: the module the task names is missing in 7 of 8 (`chunk.py` written in place of
+  `chunks.py` in the eighth, and `clamp.py` lacks `clamp`). Across the 8 sessions the student called `write` once.
+  It tries to create the module with `edit`, gets `Could not edit file: X. Error code: ENOENT.`, never turns to
+  `write`, and spends the rest (92 to 366 calls) on `ls`, `read` and `echo '<code>'` to stdout, which writes no file.
+  Thinking on, 0/8 but closer: it uses `write`; 3 sessions wrote only the test file, never the module; 2 wrote a
+  module that does not parse (a 2,000-quote docstring in one); 1 broke `pyproject.toml`; 1 has wrong output; and
+  `roman` passed every hidden test and failed only on 4 ruff findings (unused imports, `typing.List`), with
+  `check/code-quality` not in this screen's remedies. Six of 16 sessions ended on a length stop. The two levers this
+  points at, both untested: tell the model to use `write` when `edit` hits a missing file, and add
+  `check/code-quality` to the set.
 - 2026-12-03: `context/collapse-cycles` screen (85ffa1c1), the same rig with this unit in place of collapse-repeats
   (`runs/2026-12-02-basic-check-cycles`, 0 context errors). It keeps each failed call (same call, same result) once,
   at its latest copy, with a count, wherever the copies sit. It fired in 29 of 32 sessions. Passes stay 0/8 in every
