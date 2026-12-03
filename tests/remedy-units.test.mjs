@@ -407,3 +407,22 @@ test("context/collapse-cycles keeps only the latest copy of each failed call, ho
 	const passed = [...head, call("a", "pytest"), result("a", "ok", false), call("b", "pytest"), result("b", "ok", false)];
 	assert.equal(pi.fire("context", { messages: passed }), undefined, "calls that worked are left alone");
 });
+
+test("nudge/edit-missing-file tells the model to create a missing file with write", async () => {
+	// The u900-t3 basic check (2026-12-03, thinking off): it created the module with edit in every session, got
+	// ENOENT and called write once in 8 sessions; the module was missing in 7 of 8.
+	const pi = fakePi();
+	(await import("../remedies/nudge/edit-missing-file.ts")).default(pi);
+	assert.deepEqual(pi.events(), ["tool_result"]);
+	const missing = "Could not edit file: chunks.py. Error code: ENOENT.";
+	const out = pi.fire("tool_result", { type: "tool_result", toolName: "edit", isError: true, input: { path: "chunks.py" },
+		content: [{ type: "text", text: missing }] });
+	const text = out.content[0].text;
+	assert.ok(text.startsWith(missing), "the original error is kept");
+	assert.match(text, /chunks\.py does not exist/);
+	assert.match(text, /`write`/);
+	assert.equal(pi.fire("tool_result", { type: "tool_result", toolName: "edit", isError: true, input: { path: "a.py" },
+		content: [{ type: "text", text: "Could not find the exact text in a.py." }] }), undefined, "other edit errors are left alone");
+	assert.equal(pi.fire("tool_result", { type: "tool_result", toolName: "read", isError: true, input: { path: "a.py" },
+		content: [{ type: "text", text: "ENOENT: no such file or directory" }] }), undefined, "only edit is nudged");
+});
