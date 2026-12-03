@@ -97,6 +97,15 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-03: `nudge/edit-missing-file` (027e661a) plus `check/code-quality`, on top of the collapse-cycles set,
+  u900-t3 only, n=1 a suite (`runs/2026-12-02-basic-check-newfile`, 0 context errors). Passes stay 0/8 on and 0/8
+  off. The nudge fired 4 times in each mode; with thinking off the next call was `write` all 4 times (3 of 4 with
+  thinking on). Thinking off now writes in 4 of 8 sessions (1 before) and the named module exists in 3 (1 before),
+  but none of them works: two do not parse, one lacks the named function, and two writes went to `chunk.py` for
+  `chunks.py` and to a test file. Thinking on, the module exists in 3 of 8 (5 before): one wrong value, one circular
+  import, one returns a generator; the rest wrote only tests or a misnamed file (`tests/temperature.py`).
+  `check/code-quality` fired in 3 sessions. So the harness now gets the call right and the gap is the code inside
+  it: a module under the task's name that parses and does the job. That is a training target, not a context one.
 - 2026-12-03: why u900-t3 fails the basic check, read from the 16 collapse-cycles sessions (grader re-run on each
   workspace). Thinking off, 0/8: the module the task names is missing in 7 of 8 (`chunk.py` written in place of
   `chunks.py` in the eighth, and `clamp.py` lacks `clamp`). Across the 8 sessions the student called `write` once.
