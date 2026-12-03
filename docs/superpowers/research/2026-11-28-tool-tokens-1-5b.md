@@ -97,6 +97,15 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-03: `context/collapse-repeats` screen (f2319e9a) on the fixed rig, the fixed remedies plus this unit, u900-t3
+  and esc1 @50, thinking on and off, n=1 a suite (`runs/2026-12-02-basic-check-collapse`, 0 context errors). It
+  fired in 27 of 32 sessions. Passes stay 0/8 in every arm. Repeating the call that just failed, against
+  `basic-check-fixed`: u900-t3 off 52% -> 24% (after a repeat 78% -> 59%, after a change 24% -> 13%); esc1 @50 off
+  74% -> 45%; with thinking on both stay 13 to 20%. The esc1 drop is not a fix: its failed calls went from 521 to
+  1,517 and the next call after a failure was one of the last six calls 85% -> 86% of the time, so it swaps between
+  calls instead of repeating one. For u900-t3 off that reuse rate fell 73% -> 52%. Context bands here measure what
+  the model saw, which the unit shortens, so they do not compare with the baseline's. A lead for u900-t3, not a
+  rate; the loop moves to alternation, which an exact-match collapse cannot see.
 - 2026-12-03: tool-calling scorecard (`r1d/scorecard.py`, sets in `r1d/scorecard/`). A situation is a real
   basic-check request whose last message is a failed call; the model is asked once and its next call scored:
   called, known tool, arguments parse and are not empty, changed from the failed call. Changed, thinking off / on:

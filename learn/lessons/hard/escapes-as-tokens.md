@@ -254,6 +254,11 @@ just failed:
 `guard_blocks` in run.json read 0 for all of these, because it counted only the foreground-server refusal. It
 now counts every guard's blocks, and a recount of these runs gives the same 86.
 
+`context/collapse-repeats` (2026-12-03, one run each) shows the model a run of identical failed calls once, with
+the number of failures. It fired in 27 of 32 sessions and every arm still passed 0/8. With thinking off, u900-t3
+repeated a failed call 24% of the time against 52% before; esc1 @50 went from 74% to 45%, but its failed calls
+tripled and it swapped between two or three calls instead, so the loop only changed shape.
+
 For the fallback unit, 75 of Tsunami's probe edits (thinking off) were replayed through it. String escapes went
 from 10 of 20 found to 15, regex from 17 to 18, and all 6 changed files parse. On the 177 missed edits in the
 teacher traces it fixed 1, because most of those are the file misremembered, not an escape.
