@@ -97,6 +97,20 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-03: tool-calling scorecard (`r1d/scorecard.py`, sets in `r1d/scorecard/`). A situation is a real
+  basic-check request whose last message is a failed call; the model is asked once and its next call scored:
+  called, known tool, arguments parse and are not empty, changed from the failed call. Changed, thinking off / on:
+  first two failures of a run (91): u900-t3 47/48, 40/43; esc1 @50 41/48, 40/43; esc1 @150 41/48, 39/43. From the
+  11th failure (77): t3 41/44, 24/33; @50 32/44, 28/33; @150 32/44, 25/33. Failed call already a repeat (72): t3
+  42/43, 20/29; @50 33/43, 22/29; @150 36/43, 23/29. Every call named a known tool; arguments failed in at most 1 of
+  a set. Measured on the live runs: repeat-after-error with thinking off rises with context length (u900-t3: 17%
+  under 40k characters, 49% at 40-80k, 73% at 80-120k; esc1 @50: 42%, 87%, 78%); thinking on stays at 15 to 25%.
+  The first sets were capped at 80k characters, which is why they repeated so little. Replaying the exact live
+  requests gives the same rate as the scorecard (3 of 18 against 4 of 18), so the request shape is not the
+  difference. Long set (60-110k characters, u900-t3, 63): changed 25/35 off, 21/28 on; looping and long, off,
+  9/15. So long contexts move the replay from about 5% repeats to 29% (40% when already looping), against 73% live:
+  the direction holds, the size does not yet. Theory: the student degrades in long contexts with thinking off;
+  training rows run to 24k tokens with a median near 4k, the looping sessions well past that.
 - 2026-12-02: the theory that the training data lacks recovery is wrong. In the four sets behind u900-t3
   (`data_sft_v2`, `data_takeover_b1`, `_b2`, `_edit_b2`), 19 to 28% of rows follow a tool result that is an error,
   and in all but 26 of 1,850 the next call differs (bash to bash 570, bash to read 290, edit to read 190). Yet the
