@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_wordcount.py::test_counts_in_lower_case",
+  "grader_tests/test_wordcount.py::test_punctuation_separates",
+  "grader_tests/test_wordcount.py::test_empty"
+]

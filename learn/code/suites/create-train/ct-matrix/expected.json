@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_matrix.py::test_rectangular",
+  "grader_tests/test_matrix.py::test_single_row_and_empty",
+  "grader_tests/test_matrix.py::test_ragged_raises"
+]

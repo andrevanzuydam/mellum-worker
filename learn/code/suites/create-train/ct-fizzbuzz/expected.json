@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_fizzbuzz.py::test_first_fifteen",
+  "grader_tests/test_fizzbuzz.py::test_zero",
+  "grader_tests/test_fizzbuzz.py::test_negative_raises"
+]

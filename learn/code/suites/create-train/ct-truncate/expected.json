@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_truncate.py::test_fits",
+  "grader_tests/test_truncate.py::test_cut_to_width",
+  "grader_tests/test_truncate.py::test_small_width_raises"
+]

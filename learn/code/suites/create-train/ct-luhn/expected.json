@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_luhn.py::test_valid_numbers",
+  "grader_tests/test_luhn.py::test_invalid_checksum",
+  "grader_tests/test_luhn.py::test_bad_characters_and_short"
+]

@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_slugs.py::test_title",
+  "grader_tests/test_slugs.py::test_runs_and_ends",
+  "grader_tests/test_slugs.py::test_empty"
+]

@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_anagram.py::test_finds_in_order",
+  "grader_tests/test_anagram.py::test_case_and_same_word",
+  "grader_tests/test_anagram.py::test_none"
+]

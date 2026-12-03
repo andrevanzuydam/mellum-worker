@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_percent.py::test_formats_one_decimal",
+  "grader_tests/test_percent.py::test_whole_and_over",
+  "grader_tests/test_percent.py::test_zero_whole_raises"
+]

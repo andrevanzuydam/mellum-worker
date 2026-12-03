@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_caesar.py::test_shift_and_wrap",
+  "grader_tests/test_caesar.py::test_case_and_other_characters",
+  "grader_tests/test_caesar.py::test_round_trip_with_large_and_negative_shifts"
+]

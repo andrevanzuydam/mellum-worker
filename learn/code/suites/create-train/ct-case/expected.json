@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_case.py::test_snake_to_camel",
+  "grader_tests/test_case.py::test_camel_to_snake",
+  "grader_tests/test_case.py::test_one_word"
+]

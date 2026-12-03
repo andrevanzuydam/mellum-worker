@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_running.py::test_total",
+  "grader_tests/test_running.py::test_max",
+  "grader_tests/test_running.py::test_empty"
+]

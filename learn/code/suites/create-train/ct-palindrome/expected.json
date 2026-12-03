@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_palindrome.py::test_simple",
+  "grader_tests/test_palindrome.py::test_ignores_case_and_punctuation",
+  "grader_tests/test_palindrome.py::test_empty"
+]

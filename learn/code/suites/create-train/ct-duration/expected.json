@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_duration.py::test_parts",
+  "grader_tests/test_duration.py::test_skipped_part",
+  "grader_tests/test_duration.py::test_bad_input_raises"
+]

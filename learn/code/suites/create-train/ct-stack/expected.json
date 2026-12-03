@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_stack.py::test_last_in_first_out",
+  "grader_tests/test_stack.py::test_length",
+  "grader_tests/test_stack.py::test_empty_raises"
+]

@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_rotate.py::test_right_and_left",
+  "grader_tests/test_rotate.py::test_large_k_and_no_change_to_input",
+  "grader_tests/test_rotate.py::test_empty"
+]

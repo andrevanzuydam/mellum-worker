@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run the lab teacher (Mellum on vLLM) over the training tasks in the student's harness shape.
 #   r1d/teacher_batch.sh <batch-name> <repeats> <parallel>
+# SUITES="suites/create-train" picks the suite folders (default: tools-train, py-features-train, satyrn-train).
 # Each (task, repeat) is one harness session, run <parallel> at a time. Runs land in runs/<batch-name>/<task>/.
 # Record every batch in r1d/DISTILL.md before its data is used.
 set -u
@@ -9,7 +10,7 @@ REPO=/Users/mac/projects/mellum-worker; CODE=$REPO/learn/code; OUT=$REPO/runs/$N
 SHAPE="preset:baseline-worker,context/trim-tool-output,context/narrow-tools,prompt/think-briefly"
 mkdir -p "$LOGS"
 jobs=()
-for dir in suites/tools-train suites/py-features-train suites-local/satyrn-train; do
+for dir in ${SUITES:-suites/tools-train suites/py-features-train suites-local/satyrn-train}; do
   for t in $(ls "$CODE/$dir"); do
     [ -f "$CODE/$dir/$t/expected.json" ] || continue
     case "$t" in satyrn-selfhost-preflight-quiet|satyrn-selfhost-speed-probe) continue;; esac  # known-good fix fails its own check

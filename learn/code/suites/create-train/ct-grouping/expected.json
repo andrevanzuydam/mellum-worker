@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_grouping.py::test_groups_keep_order",
+  "grader_tests/test_grouping.py::test_keys_sorted",
+  "grader_tests/test_grouping.py::test_empty"
+]

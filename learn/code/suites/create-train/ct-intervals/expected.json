@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_intervals.py::test_overlapping_and_unsorted",
+  "grader_tests/test_intervals.py::test_touching_merge_and_contained",
+  "grader_tests/test_intervals.py::test_empty"
+]

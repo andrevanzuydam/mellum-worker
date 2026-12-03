@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_search.py::test_found_at_any_place",
+  "grader_tests/test_search.py::test_missing",
+  "grader_tests/test_search.py::test_empty"
+]
