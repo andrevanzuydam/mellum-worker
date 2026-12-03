@@ -97,6 +97,15 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-03: u900-t4 (u900-t3 plus `data_create_b1`, 47 new-module writes, and 300 rows each of two older sets;
+  val loss 0.538 to 0.517, marker rate 38/39) on the basic check, the edit-missing-file screen's remedies, n=1 a
+  suite (`runs/2026-12-02-basic-check-t4`). Thinking on 4/8 passed (chunk, clamp, median, roman; u900-t3 0/8 on
+  the same remedies), off 1/8 (median; u900-t3 0/8). The named module exists in 8 of 8 sessions with thinking on
+  and 4 of 8 off (u900-t3: 3 and 3), with 19 and 4 write calls. On the scaffold remedies
+  (`runs/2026-12-02-basic-check-scaffold/u900-t4-*`) it passed 2/8 on (clamp, median) and 1/8 off (roman) and
+  called `scaffold` 0 times in 16 sessions, as u900-t3 did. So the create-train data moved module creation and
+  passes with thinking on; with thinking off half the sessions still never create the module. A new tool is not
+  picked up from its description by the 1.5B. One run a suite is a lead, not a rate.
 - 2026-12-03: `tool/scaffold` (4a70099e), a framework-free tool that creates a named module with one stub per
   function and its test file, screened on the basic check with the edit-missing-file screen's remedies plus the
   tool, n=1 a suite. u900-t3 (`runs/2026-12-02-basic-check-scaffold`): the tool was in every request and was called
