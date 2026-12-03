@@ -38,6 +38,7 @@ row is one problem and the unit that answers it; the last column is the
 
 | Pathology | Remedy unit | Evidence | Switch on |
 | --- | --- | --- | --- |
+| With repeats collapsed, the model swaps between a few failed calls instead | `context/collapse-cycles`: Shows each failed call once, at its latest copy, with the number of identical failures | r1d basic check, collapse-repeats screen: esc1 @50 failed calls 521 -> 1,517, 86% of calls after a failure were one of the last six | `/remedy on context/collapse-cycles` |
 | Once a failed call is repeated in the context, it keeps repeating it | `context/collapse-repeats`: Shows a failed call repeated in a row once, with the number of failures | r1d basic check: repeat after a repeat 78%, after a change 23% (thinking off) | `/remedy on context/collapse-repeats` |
 | Reaches for tools it uses badly instead of reading and editing | `context/narrow-tools`: Keeps the seven core tools; drops the rest | part of the Baseline Worker; not measured on its own | `/remedy on context/narrow-tools` |
 | Reasoning comes back as `<think>` text and is fed back as speech | `context/repair-think-tags`: Turns a leading `<think>` reply back into a thinking block | LAN vLLM host: 236 of 244 turns leaked; 0 of 136 on the pinned vLLM 0.32.0 | `/remedy on context/repair-think-tags` |

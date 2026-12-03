@@ -378,3 +378,32 @@ test("context/collapse-repeats keeps one copy of a failed call repeated in a row
 		call("b", "cat a.py"), result("b", "x = 1", false), call("c", "pytest"), result("c", "1 failed", true)];
 	assert.equal(pi.fire("context", { messages: between }), undefined, "a retry after another step is not a loop");
 });
+
+test("context/collapse-cycles keeps only the latest copy of each failed call, however the copies are spread", async () => {
+	// The collapse-repeats screen (2026-12-03): esc1 @50 stopped repeating one failed call and swapped between
+	// a few instead; 86% of its calls after a failure were one of its last six.
+	const pi = fakePi();
+	(await import("../remedies/context/collapse-cycles.ts")).default(pi);
+	assert.deepEqual(pi.events(), ["context"]);
+	const call = (id, command) => ({ role: "assistant", content: [{ type: "toolCall", id, name: "bash", arguments: { command } }] });
+	const result = (id, text, isError) => ({ role: "toolResult", toolCallId: id, toolName: "bash", isError, content: [{ type: "text", text }] });
+	const head = [{ role: "user", content: [{ type: "text", text: "Fix it." }] }];
+	const cycled = [...head,
+		call("a", "pytest"), result("a", "1 failed", true),
+		call("b", "python a.py"), result("b", "NameError", true),
+		call("c", "pytest"), result("c", "1 failed", true),
+		call("d", "python a.py"), result("d", "NameError", true),
+		call("e", "pytest"), result("e", "1 failed", true)];
+	const out = pi.fire("context", { messages: cycled });
+	assert.deepEqual(out.messages.filter((m) => m.role === "assistant").map((m) => m.content[0].id), ["d", "e"],
+		"each failed call is shown once, at its latest place");
+	assert.match(out.messages[2].content[0].text, /^NameError[\s\S]*failed 2 times/);
+	assert.match(out.messages[4].content[0].text, /^1 failed[\s\S]*failed 3 times/);
+	assert.equal(cycled.length, 11, "the session's own messages are not changed");
+
+	const changed = [...head, call("a", "pytest"), result("a", "1 failed", true),
+		call("b", "pytest"), result("b", "2 failed", true)];
+	assert.equal(pi.fire("context", { messages: changed }), undefined, "a different result is new information");
+	const passed = [...head, call("a", "pytest"), result("a", "ok", false), call("b", "pytest"), result("b", "ok", false)];
+	assert.equal(pi.fire("context", { messages: passed }), undefined, "calls that worked are left alone");
+});
