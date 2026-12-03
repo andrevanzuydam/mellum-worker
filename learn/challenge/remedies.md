@@ -65,6 +65,7 @@ row is one problem and the unit that answers it; the last column is the
 | Quotes text with an escape read the wrong way (a tab for `\t`, `\n` for a newline), so the edit misses | `tool/edit-escape-fallback`: When an edit's old text is not in the file once, tries the other escape readings; uses the one found once and notes it | edit probe (2026-12-01): lab Mellum wrote a tab for `\t` on 17 of 18 edits with thinking on; unmeasured on a suite | `/remedy on tool/edit-escape-fallback` |
 | Loses track of a long task | `tool/keep-a-plan`: Keeps a TODO.md it writes, follows and amends | unit-tested; not measured on the suites | `/remedy on tool/keep-a-plan` |
 | Guesses an API it never saw | `tool/lookup-library-docs`: Adds a lookup over the installed packages' docs | unit-tested; not measured on the suites | `/remedy on tool/lookup-library-docs` |
+| Never creates the module the task names, or loses it composing a whole file in one call | `tool/scaffold`: Adds a scaffold tool: one short call creates the module with a stub per function, and its test file | r1d basic check, u900-t3 thinking off: the named module missing in 7 of 8 sessions, 1 write call in 8 | `/remedy on tool/scaffold` |
 
 ### Checks
 

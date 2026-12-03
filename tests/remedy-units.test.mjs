@@ -426,3 +426,27 @@ test("nudge/edit-missing-file tells the model to create a missing file with writ
 	assert.equal(pi.fire("tool_result", { type: "tool_result", toolName: "read", isError: true, input: { path: "a.py" },
 		content: [{ type: "text", text: "ENOENT: no such file or directory" }] }), undefined, "only edit is nudged");
 });
+
+test("tool/scaffold creates a named module with a stub per function and a test file, and never overwrites", async () => {
+	// The u900-t3 basic check (2026-12-03): the module the task names was missing in 7 of 8 sessions with thinking
+	// off. The scaffold makes the file in one short call; the model then edits one stub line per function.
+	const { scaffold } = await import("../remedies/tool/scaffold.ts");
+	const pi = fakePi();
+	(await import("../remedies/tool/scaffold.ts")).default(pi);
+	assert.deepEqual(pi.tools.map((t) => t.name), ["scaffold"]);
+	const dir = mkdtempSync(join(tmpdir(), "scaffold-"));
+	const text = scaffold(dir, { module: "chunks", functions: ["chunk(items, size)", "pairs(items)"] });
+	const mod = readFileSync(join(dir, "chunks.py"), "utf8");
+	assert.match(mod, /^def chunk\(items, size\):\n    raise NotImplementedError\("chunk"\)$/m);
+	assert.match(mod, /^def pairs\(items\):\n    raise NotImplementedError\("pairs"\)$/m);
+	assert.match(readFileSync(join(dir, "tests", "test_chunks.py"), "utf8"), /^from chunks import chunk, pairs$/m);
+	assert.match(text, /chunks\.py/);
+	assert.match(text, /edit/);
+
+	writeFileSync(join(dir, "chunks.py"), "kept = 1\n");
+	assert.match(scaffold(dir, { module: "chunks.py", functions: ["chunk(items)"] }), /already exists/);
+	assert.equal(readFileSync(join(dir, "chunks.py"), "utf8"), "kept = 1\n", "an existing file is never overwritten");
+	assert.match(scaffold(dir, { module: "../out", functions: ["f()"] }), /inside the project/);
+	assert.match(scaffold(dir, { module: "bad", functions: ["not a signature"] }), /signature/);
+	assert.ok(!existsSync(join(dir, "bad.py")), "nothing is written when a signature is wrong");
+});
