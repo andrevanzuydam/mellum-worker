@@ -97,6 +97,16 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-03: `tool/scaffold` (4a70099e), a framework-free tool that creates a named module with one stub per
+  function and its test file, screened on the basic check with the edit-missing-file screen's remedies plus the
+  tool, n=1 a suite. u900-t3 (`runs/2026-12-02-basic-check-scaffold`): the tool was in every request and was called
+  0 times in 16 sessions; thinking on passed 1/8 (median, without the tool), off 0/8 with 2 `write` calls. A model
+  trained only on the four Pi tools does not pick up a fifth from its description. Lab Mellum, with and without the
+  tool (`runs/2026-12-03-basic-check-mellum`): it called `scaffold` in 6 of 8 sessions with thinking on and 8 of 8
+  off, from the description alone. Passes, without / with: thinking on 7/8 / 7/8 (hidden tests 7 / 8), off 5/8 /
+  6/8 (hidden tests 6 / 7). Requests with thinking off 948 / 388: without the tool, roman and runlength looped
+  (394 and 500 requests) and failed; with it both passed in 11 and 12, while initials looped instead (309). A lead
+  that the crutch helps a model that uses it; the 1.5B needs scaffold calls in its training data to use it at all.
 - 2026-12-03: how u900-t3's training data creates a new module. Each set holds every step twice (thinking on and
   off, same content), so counts are per mode. Of 4,962 steps across `data_sft_v2`, `data_takeover_b1/_b2` and
   `data_takeover_edit_b1/_b2`: bash 2,353 (47%), read 1,535, edit 559, `write` 166 (3.3%). A `write` to a new
