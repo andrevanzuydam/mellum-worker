@@ -6,6 +6,7 @@ Versions match git tags; pin one in both install lines.
 
 ### Added
 
+- `context/collapse-repeats` remedy (opt-in): when the same call has failed several times in a row with the same result, the model is shown it once, with a note saying how many times it failed. On the 1.5B student's basic check, one repeat in the context made the next one 78% likely, against 23% after a change (thinking off). Unscreened.
 - **A `tool/edit-escape-fallback` remedy unit, in the base preset.** When an edit's old text misses only because an escape
   was read the wrong way (a tab written for backslash-t, backslash-n for a newline, doubled backslashes), it uses
   the one other reading found once in the file, reads the new text the same way, and notes the change in the

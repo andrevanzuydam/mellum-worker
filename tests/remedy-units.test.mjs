@@ -351,3 +351,30 @@ test("medium adds the units its measured gated run loaded, and each exists", () 
 	for (const name of ["baseline-worker", "easy", "medium", "hard", "pre-thin-worker"])
 		for (const unit of presetOf(name)) assert.ok(existsSync(new URL(`../remedies/${unit}.ts`, import.meta.url)), `${name}: ${unit}`);
 });
+
+test("context/collapse-repeats keeps one copy of a failed call repeated in a row and says how many times it failed", async () => {
+	// The r1d basic check (2026-12-03): with thinking off, the student repeats a failed call 17% of the time
+	// under 40k characters of context and 73% at 80-120k; once a repeat is in the context, the next is 78% likely.
+	const pi = fakePi();
+	(await import("../remedies/context/collapse-repeats.ts")).default(pi);
+	assert.deepEqual(pi.events(), ["context"]);
+	const call = (id, command) => ({ role: "assistant", content: [{ type: "toolCall", id, name: "bash", arguments: { command } }] });
+	const result = (id, text, isError) => ({ role: "toolResult", toolCallId: id, toolName: "bash", isError, content: [{ type: "text", text }] });
+	const head = [{ role: "user", content: [{ type: "text", text: "Fix it." }] }];
+	const looped = [...head,
+		call("a", "pytest"), result("a", "1 failed", true),
+		call("b", "pytest"), result("b", "1 failed", true),
+		call("c", "pytest"), result("c", "1 failed", true)];
+	const out = pi.fire("context", { messages: looped });
+	assert.equal(out.messages.length, 3, "one call and its result stay");
+	assert.equal(out.messages[1].content[0].id, "c", "the latest copy is the one kept");
+	assert.match(out.messages[2].content[0].text, /^1 failed/);
+	assert.match(out.messages[2].content[0].text, /failed 3 times in a row/);
+	assert.equal(looped.length, 7, "the session's own messages are not changed");
+
+	const passed = [...head, call("a", "pytest"), result("a", "ok", false), call("b", "pytest"), result("b", "ok", false)];
+	assert.equal(pi.fire("context", { messages: passed }), undefined, "a repeat that worked is left alone");
+	const between = [...head, call("a", "pytest"), result("a", "1 failed", true),
+		call("b", "cat a.py"), result("b", "x = 1", false), call("c", "pytest"), result("c", "1 failed", true)];
+	assert.equal(pi.fire("context", { messages: between }), undefined, "a retry after another step is not a loop");
+});

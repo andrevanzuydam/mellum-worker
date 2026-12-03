@@ -38,6 +38,7 @@ row is one problem and the unit that answers it; the last column is the
 
 | Pathology | Remedy unit | Evidence | Switch on |
 | --- | --- | --- | --- |
+| Once a failed call is repeated in the context, it keeps repeating it | `context/collapse-repeats`: Shows a failed call repeated in a row once, with the number of failures | r1d basic check: repeat after a repeat 78%, after a change 23% (thinking off) | `/remedy on context/collapse-repeats` |
 | Reaches for tools it uses badly instead of reading and editing | `context/narrow-tools`: Keeps the seven core tools; drops the rest | part of the Baseline Worker; not measured on its own | `/remedy on context/narrow-tools` |
 | Reasoning comes back as `<think>` text and is fed back as speech | `context/repair-think-tags`: Turns a leading `<think>` reply back into a thinking block | LAN vLLM host: 236 of 244 turns leaked; 0 of 136 on the pinned vLLM 0.32.0 | `/remedy on context/repair-think-tags` |
 | A call written with Python strings in its JSON is left as reply text, and the step is lost | `context/repair-tool-calls`: Reads the `<tool_call>` block, turns its Python strings into JSON strings, and makes it a tool call | edit probe, lab Mellum: docstring edit left as text 20/20 thinking off, 5/20 on (2026-12-01) | `/remedy on context/repair-tool-calls` |
