@@ -97,6 +97,16 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-03: how u900-t3's training data creates a new module. Each set holds every step twice (thinking on and
+  off, same content), so counts are per mode. Of 4,962 steps across `data_sft_v2`, `data_takeover_b1/_b2` and
+  `data_takeover_edit_b1/_b2`: bash 2,353 (47%), read 1,535, edit 559, `write` 166 (3.3%). A `write` to a new
+  non-test `.py` file is 24 steps (0.5%): 12 in sft_v2, 4 in b1, 8 in b2, none in the edit sets; a new test file is
+  93. The teacher tasks mostly change an existing project (`docs.py` needs a function, a route, a fix); a task that
+  starts with creating the module it names is rare. The 39 steps that follow an ENOENT are missing files met while
+  reading (`PROVENANCE.md`, `README.md`), answered with read or bash 36 times; none is a failed `edit` turned into
+  `write`. So the student's basic-check habits, explore with bash and read and change files with edit, are the
+  data's own mix, and creating a named module is close to untaught. Theory, untested: teacher runs on new
+  create-a-module tasks (not the held-out basic check) would add the missing steps.
 - 2026-12-03: `nudge/edit-missing-file` (027e661a) plus `check/code-quality`, on top of the collapse-cycles set,
   u900-t3 only, n=1 a suite (`runs/2026-12-02-basic-check-newfile`, 0 context errors). Passes stay 0/8 on and 0/8
   off. The nudge fired 4 times in each mode; with thinking off the next call was `write` all 4 times (3 of 4 with
