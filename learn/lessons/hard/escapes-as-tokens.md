@@ -259,6 +259,11 @@ the number of failures. It fired in 27 of 32 sessions and every arm still passed
 repeated a failed call 24% of the time against 52% before; esc1 @50 went from 74% to 45%, but its failed calls
 tripled and it swapped between two or three calls instead, so the loop only changed shape.
 
+`context/collapse-cycles` (the same day) keeps each failed call once wherever its copies sit, so swapping is caught
+too. u900-t3 with thinking off fell to 16% repeats, and every arm still passed 0/8. esc1 @50 stayed at 49%: 810 of
+its 818 repeats came after it had been shown the single copy and its count, on calls already mangled such as reading
+`/pyproject.tom.json` 198 times. Its loop doesn't come from the context, so changing the context can't end it.
+
 For the fallback unit, 75 of Tsunami's probe edits (thinking off) were replayed through it. String escapes went
 from 10 of 20 found to 15, regex from 17 to 18, and all 6 changed files parse. On the 177 missed edits in the
 teacher traces it fixed 1, because most of those are the file misremembered, not an escape.

@@ -97,6 +97,16 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-03: `context/collapse-cycles` screen (85ffa1c1), the same rig with this unit in place of collapse-repeats
+  (`runs/2026-12-02-basic-check-cycles`, 0 context errors). It keeps each failed call (same call, same result) once,
+  at its latest copy, with a count, wherever the copies sit. It fired in 29 of 32 sessions. Passes stay 0/8 in every
+  arm. Repeating the call that just failed, baseline / collapse-repeats / collapse-cycles: u900-t3 off 52% / 24% /
+  16%, with the next call one of the last six 73% / 52% / 41%; esc1 @50 off 74% / 45% / 49%, last six 85% / 86% /
+  65%, failed calls 521 / 1,517 / 1,649; thinking on stays 12 to 20% throughout. 810 of esc1's 818 exact repeats got
+  the same result as the call before, so the model was shown one copy and a count and sent it again: its loops are on
+  mangled calls (`read /pyproject.tom.json` 198 times, a 14-flag `poetry run`), so the context no longer drives them.
+  A lead: collapse-cycles is the stronger unit for u900-t3; for esc1 @50 with thinking off the lever is the model, not
+  what it is shown.
 - 2026-12-03: `context/collapse-repeats` screen (f2319e9a) on the fixed rig, the fixed remedies plus this unit, u900-t3
   and esc1 @50, thinking on and off, n=1 a suite (`runs/2026-12-02-basic-check-collapse`, 0 context errors). It
   fired in 27 of 32 sessions. Passes stay 0/8 in every arm. Repeating the call that just failed, against
