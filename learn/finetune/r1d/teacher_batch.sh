@@ -2,12 +2,13 @@
 # Run the lab teacher (Mellum on vLLM) over the training tasks in the student's harness shape.
 #   r1d/teacher_batch.sh <batch-name> <repeats> <parallel>
 # SUITES="suites/create-train" picks the suite folders (default: tools-train, py-features-train, satyrn-train).
+# EXTRA="tool/scaffold" adds remedy units to the shape (comma-separated).
 # Each (task, repeat) is one harness session, run <parallel> at a time. Runs land in runs/<batch-name>/<task>/.
 # Record every batch in r1d/DISTILL.md before its data is used.
 set -u
 NAME=${1:?batch name}; REPEATS=${2:-3}; PAR=${3:-4}
 REPO=/Users/mac/projects/mellum-worker; CODE=$REPO/learn/code; OUT=$REPO/runs/$NAME; LOGS=$REPO/learn/finetune/out/teacher/$NAME
-SHAPE="preset:baseline-worker,context/trim-tool-output,context/narrow-tools,prompt/think-briefly"
+SHAPE="preset:baseline-worker,context/trim-tool-output,context/narrow-tools,prompt/think-briefly${EXTRA:+,$EXTRA}"
 mkdir -p "$LOGS"
 jobs=()
 for dir in ${SUITES:-suites/tools-train suites/py-features-train suites-local/satyrn-train}; do
