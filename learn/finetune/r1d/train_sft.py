@@ -28,10 +28,22 @@ LORA_KEYS = ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_a
              "mlp.gate_proj", "mlp.up_proj", "mlp.down_proj"]
 
 
-def completion_loss(model, ids, n_prompt):
-    """Mean cross-entropy over the completion tokens of one example (ids = prompt + completion)."""
+def completion_loss(model, ids, n_prompt, sep=None, decision_weight=0.0):
+    """Mean cross-entropy over the completion tokens of one example (ids = prompt + completion).
+
+    With `decision_weight`, plus that weight times the mean cross-entropy of the tokens right after each `sep` (the
+    tool separator), i.e. the tool names: in the mean alone a long step's choice of tool weighs far less than a short
+    step's."""
     h = model.model(ids[None, :-1])[0, n_prompt - 1:]
-    return nn.losses.cross_entropy(model.lm_head(h), ids[n_prompt:]).mean()
+    targets = ids[n_prompt:]
+    ce = nn.losses.cross_entropy(model.lm_head(h), targets)
+    if not decision_weight or sep is None or targets.size < 2:
+        return ce.mean()
+    at = mx.concatenate([mx.array([False]), targets[:-1] == sep])
+    n = at.sum()
+    if n.item() == 0:
+        return ce.mean()
+    return ce.mean() + decision_weight * (ce * at).sum() / n
 
 
 def switchable_checkpoint(layer):
@@ -130,6 +142,8 @@ def main():
     ap.add_argument("--modes", default="", help="comma list of thinking modes to keep, e.g. on (empty: all)")
     ap.add_argument("--repeat-times", type=int, default=1, help="how many times in all each such training row appears")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--decision-weight", type=float, default=0.0,
+                    help="extra weight on each tool-name token (the token after the tool separator); 0: plain mean")
     ap.add_argument("--examples", type=int, default=0, help="train on this many (0 = all), sampled with seed 0")
     ap.add_argument("--rank", type=int, default=8)
     ap.add_argument("--scale", type=float, default=2.0)
@@ -211,7 +225,9 @@ def main():
         return rec
 
     opt = optim.AdamW(learning_rate=a.lr, weight_decay=0.0)
-    loss_and_grad = nn.value_and_grad(model, completion_loss)
+    sep = tok.token_to_id("<｜tool▁sep｜>")
+    loss_and_grad = nn.value_and_grad(
+        model, lambda m, ids, n_p: completion_loss(m, ids, n_p, sep=sep, decision_weight=a.decision_weight))
     log = {"settings": vars(a), "trainable_parameters": n_train, "train": [], "eval": [evaluate(0)]}
 
     def save(name):

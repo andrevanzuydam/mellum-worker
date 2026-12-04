@@ -105,3 +105,20 @@ def test_repeat_matching_weights_rows_whose_tool_call_has_an_escaped_empty_strin
     assert repeat_matching(rows, "", 3) == rows
     thinking_only = {"completion": 'x = \\"\\"\n</think>no call'}
     assert repeat_matching([thinking_only], r'(?<!\\")\\"\\"(?!\\")', 3) == [thinking_only]
+
+
+def test_decision_weight_adds_the_cross_entropy_of_each_tool_name_token():
+    # A long fill step's tool name is 1 of hundreds of completion tokens; a read step's is 1 of about 25. The weight
+    # gives the token after each tool separator (the tool's name) its own term, so the choice of tool is learned at
+    # the same strength whatever follows it.
+    model = Model(ARGS)
+    sep = 9
+    ids, n_prompt = mx.array([1, 2, 3, 4, 9, 5, 6, 7, 9, 8, 3]), 4  # completion 9 5 6 7 9 8 3: names 5 and 8
+    logits = model(ids[None, :-1])[0][n_prompt - 1:]
+    ce = nn.losses.cross_entropy(logits, ids[n_prompt:])
+    want = ce.mean() + 2.0 * (ce[1] + ce[5]) / 2
+    assert mx.allclose(completion_loss(model, ids, n_prompt, sep=sep, decision_weight=2.0), want, atol=1e-5)
+    assert mx.allclose(completion_loss(model, ids, n_prompt, sep=sep, decision_weight=0.0), ce.mean(), atol=1e-5)
+    plain = mx.array([1, 2, 3, 4, 5, 6, 7])
+    assert mx.allclose(completion_loss(model, plain, 4, sep=sep, decision_weight=2.0), completion_loss(model, plain, 4),
+                       atol=1e-5), "a completion with no tool call is unchanged"
