@@ -97,6 +97,26 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-04: u900-t5 (u900-t4 trained on `data_create_b2`, the create-train and create-train-2 teacher batches
+  run with `tool/scaffold` on, plus replay of three older sets; 829 updates, val loss 0.646 to 0.616) against
+  u900-t4 on the basic check, repeat 3 (24 sessions an arm), the scaffold screen's remedies, runs in
+  `runs/2026-12-04-basic-check-t5`. Passed: t4 3/24 thinking on, 2/24 off; t5 2/24 on, 4/24 off. No task passed
+  all three repeats in any arm. So u900-t4's single-run 4/8 (thinking on) was mostly luck. Every failure sorted
+  by where it broke (grader re-run on the final workspace):
+
+  | Failures | t4 on | t4 off | t5 on | t5 off |
+  |---|---|---|---|---|
+  | named module never written | 4 | 17 | 0 | 8 |
+  | scaffolded, stub never filled | 0 | 0 | 1 | 6 |
+  | module crashes (syntax, name, import errors) | 10 | 3 | 10 | 2 |
+  | module runs, logic wrong | 6 | 2 | 9 | 3 |
+  | logic right, quality check failed | 1 | 0 | 1 | 1 |
+
+  The new data taught the tool: t4 made 0 scaffold calls, t5 used it in 23/24 sessions thinking on and 19/24 off.
+  Thinking off now stalls after the scaffold: it reads the same unchanged files again and again (one session read
+  its test file 119 times; 2,242 reads in the arm) and never makes the edit that fills the stub. Thinking on
+  always creates the module and fails on the code itself. A mid-run check of update 500 (2/8 and 2/8, n=1) shared
+  the GPU with training, so most of its sessions ran out the clock; it is not comparable.
 - 2026-12-03: u900-t4 (u900-t3 plus `data_create_b1`, 47 new-module writes, and 300 rows each of two older sets;
   val loss 0.538 to 0.517, marker rate 38/39) on the basic check, the edit-missing-file screen's remedies, n=1 a
   suite (`runs/2026-12-02-basic-check-t4`). Thinking on 4/8 passed (chunk, clamp, median, roman; u900-t3 0/8 on
