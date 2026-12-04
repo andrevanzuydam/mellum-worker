@@ -450,3 +450,38 @@ test("tool/scaffold creates a named module with a stub per function and a test f
 	assert.match(scaffold(dir, { module: "bad", functions: ["not a signature"] }), /signature/);
 	assert.ok(!existsSync(join(dir, "bad.py")), "nothing is written when a signature is wrong");
 });
+
+test("nudge/unchanged-read answers a read of an unchanged, already-seen file with a note, not the text again", async () => {
+	// The u900-t5 basic check (2026-12-04, thinking off): after the scaffold, 6 of 20 failed sessions read the same
+	// unchanged files over and over (one read its test file 119 times) and never made the edit that fills the stub.
+	const unit = await import("../remedies/nudge/unchanged-read.ts");
+	const pi = fakePi();
+	unit.default(pi);
+	assert.deepEqual(pi.events(), ["tool_result"]);
+
+	const dir = mkdtempSync(join(tmpdir(), "unchanged-read-"));
+	writeFileSync(join(dir, "a.py"), "def f():\n    raise NotImplementedError\n");
+	const seen = unit.tracker(dir);
+	const body = "def f():\n    raise NotImplementedError\n";
+	assert.equal(seen({ path: "a.py" }, body), undefined, "the first read goes through");
+	const note = seen({ path: "a.py" }, body);
+	assert.match(note, /a\.py has not changed since you read it/);
+	assert.match(note, /`edit`/);
+	assert.doesNotMatch(note, /NotImplementedError/, "the note does not repeat the file");
+	assert.match(seen({ path: "./a.py", limit: 20 }, body), /read it 2 times/, "a part of a seen file counts, by any path spelling");
+
+	writeFileSync(join(dir, "a.py"), "def f():\n    return 1\n");
+	assert.equal(seen({ path: "a.py" }, "def f():\n    return 1\n"), undefined, "a changed file is read again");
+
+	writeFileSync(join(dir, "b.py"), "x = 1\ny = 2\n");
+	assert.equal(seen({ path: "b.py", offset: 2 }, "y = 2\n"), undefined, "a partial read is not a full read");
+	assert.equal(seen({ path: "b.py", offset: 1, limit: 1 }, "x = 1\n"), undefined, "nor is another part");
+	assert.equal(seen({ path: "b.py" }, "x = 1\ny = 2\n"), undefined, "the first full read goes through");
+	assert.match(seen({ path: "b.py", offset: 2 }, "y = 2\n"), /has not changed/);
+
+	assert.equal(seen({ path: "gone.py" }, "ENOENT"), undefined, "a missing file is never noted");
+	const big = "x = 1\n".repeat(2000);
+	writeFileSync(join(dir, "big.py"), big);
+	assert.equal(seen({ path: "big.py" }, big), undefined);
+	assert.equal(seen({ path: "big.py" }, big), undefined, "a file too big to show whole is never noted");
+});

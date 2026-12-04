@@ -34,6 +34,7 @@ row is one problem and the unit that answers it; the last column is the
 | Tries to create a new file with edit, gets ENOENT and never turns to write | `nudge/edit-missing-file`: Adds to an edit's missing-file error that a new file is created with write | r1d basic check, u900-t3 thinking off: 1 write call in 8 sessions, the module missing in 7 | `/remedy on nudge/edit-missing-file` |
 | Ends a turn empty, part-way through the task | `nudge/empty-turn`: Restates the goal and asks for one more turn (at most 3) | ladder: 5 of 45 v3 runs, every failure; a null on the suites (M2) | `/remedy on nudge/empty-turn` |
 | Asserts a redirect with a client that follows redirects, reads the final page's 200, and debugs a route that already redirects | `nudge/redirect-followed`: When a command's output shows 200 against an expected 3xx, appends a note: the client followed the redirect; use follow_redirects=False or response.history (at most 3 notes) | failure-reasons screen (docs/superpowers/research/2026-11-13-reply-to-handover.md): 2 of 3 medium reps stalled in this debug, 17 and 23 turns; unmeasured as a remedy | `/remedy on nudge/redirect-followed` |
+| Reads the same unchanged files again and again instead of making the edit | `nudge/unchanged-read`: Answers a read of an unchanged file it has already read whole with a note saying so, not the text again | r1d basic check, u900-t5 thinking off: 6 of 20 failures scaffolded then re-read unchanged files (one 119 times), stub never filled | `/remedy on nudge/unchanged-read` |
 
 ### Context
 

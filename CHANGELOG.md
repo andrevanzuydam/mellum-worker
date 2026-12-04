@@ -6,6 +6,7 @@ Versions match git tags; pin one in both install lines.
 
 ### Added
 
+- `nudge/unchanged-read` remedy (opt-in): a read of a file the model has already read whole, and that has not changed since, gets a short note saying so instead of the same text again. After scaffolding, the 1.5B student re-read unchanged files over and over with thinking off (one session read its test file 119 times) and never made the edit that fills the stub. Screen running.
 - `tool/scaffold` remedy (opt-in): adds a `scaffold` tool that creates a new Python module with one stub per named function, plus its test file, in one short call, and never overwrites. The model then fills in each stub with `edit`. With thinking off, the 1.5B student left the module a task named missing in 7 of 8 basic-check sessions. Unscreened.
 - `nudge/edit-missing-file` remedy (opt-in): when `edit` fails because the file does not exist, the error now says to create it with `write`. With thinking off, the 1.5B student tried to create its module with `edit` in every basic-check session and called `write` once in 8. Unscreened.
 - `context/collapse-cycles` remedy (opt-in): each failed call is shown to the model once, at its latest copy, with how many times it failed with that result, even when other calls sit between the copies. With repeats collapsed, one student swapped between a few failed calls instead (failed calls 521 to 1,517). Unscreened.
