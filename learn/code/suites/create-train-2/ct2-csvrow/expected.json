@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_csvrow.py::test_plain",
+  "grader_tests/test_csvrow.py::test_quoted",
+  "grader_tests/test_csvrow.py::test_empty"
+]

@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_digits.py::test_digit_sum",
+  "grader_tests/test_digits.py::test_digital_root",
+  "grader_tests/test_digits.py::test_single_digit"
+]

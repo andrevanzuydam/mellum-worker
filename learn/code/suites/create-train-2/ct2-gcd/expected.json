@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_divisors.py::test_gcd",
+  "grader_tests/test_divisors.py::test_lcm",
+  "grader_tests/test_divisors.py::test_lcm_zero"
+]

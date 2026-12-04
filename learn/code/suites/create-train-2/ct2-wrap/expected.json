@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_wrapping.py::test_greedy",
+  "grader_tests/test_wrapping.py::test_long_word_and_empty",
+  "grader_tests/test_wrapping.py::test_bad_width_raises"
+]

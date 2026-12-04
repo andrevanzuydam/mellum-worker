@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_binary.py::test_to_binary",
+  "grader_tests/test_binary.py::test_round_trip",
+  "grader_tests/test_binary.py::test_bad_input_raises"
+]

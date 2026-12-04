@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_barchart.py::test_sorted_lines",
+  "grader_tests/test_barchart.py::test_zero_and_empty",
+  "grader_tests/test_barchart.py::test_negative_raises"
+]

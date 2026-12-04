@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_brackets.py::test_balanced",
+  "grader_tests/test_brackets.py::test_unbalanced",
+  "grader_tests/test_brackets.py::test_first_error"
+]

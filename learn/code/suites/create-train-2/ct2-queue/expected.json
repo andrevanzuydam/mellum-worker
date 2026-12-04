@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_fifo.py::test_first_in_first_out",
+  "grader_tests/test_fifo.py::test_empty",
+  "grader_tests/test_fifo.py::test_dequeue_empty_raises"
+]

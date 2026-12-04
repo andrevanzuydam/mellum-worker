@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_pairs.py::test_pairs",
+  "grader_tests/test_pairs.py::test_no_duplicates_and_needs_two_positions",
+  "grader_tests/test_pairs.py::test_none"
+]

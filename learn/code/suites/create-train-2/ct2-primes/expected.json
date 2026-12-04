@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_primes.py::test_is_prime",
+  "grader_tests/test_primes.py::test_primes_up_to",
+  "grader_tests/test_primes.py::test_below_two"
+]

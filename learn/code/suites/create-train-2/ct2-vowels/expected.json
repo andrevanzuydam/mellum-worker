@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_vowels.py::test_counts",
+  "grader_tests/test_vowels.py::test_all_keys_present",
+  "grader_tests/test_vowels.py::test_empty"
+]

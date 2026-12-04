@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_inventory.py::test_add_remove_count",
+  "grader_tests/test_inventory.py::test_zero_drops_item",
+  "grader_tests/test_inventory.py::test_bad_quantities_raise"
+]

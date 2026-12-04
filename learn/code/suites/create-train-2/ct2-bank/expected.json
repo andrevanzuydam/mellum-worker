@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_bank.py::test_deposit_and_withdraw",
+  "grader_tests/test_bank.py::test_default_balance",
+  "grader_tests/test_bank.py::test_bad_amounts_raise_and_keep_balance"
+]

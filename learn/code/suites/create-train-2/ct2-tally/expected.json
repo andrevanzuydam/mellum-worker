@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_tally.py::test_winner",
+  "grader_tests/test_tally.py::test_tie_and_empty",
+  "grader_tests/test_tally.py::test_results_order"
+]

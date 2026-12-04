@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_window.py::test_averages",
+  "grader_tests/test_window.py::test_short_list",
+  "grader_tests/test_window.py::test_bad_size_raises"
+]

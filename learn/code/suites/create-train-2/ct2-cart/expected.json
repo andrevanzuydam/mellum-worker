@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_cart.py::test_line_total",
+  "grader_tests/test_cart.py::test_cart_total",
+  "grader_tests/test_cart.py::test_bad_input_raises"
+]

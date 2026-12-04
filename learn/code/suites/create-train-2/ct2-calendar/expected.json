@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_calendar_days.py::test_leap_years",
+  "grader_tests/test_calendar_days.py::test_days",
+  "grader_tests/test_calendar_days.py::test_bad_month_raises"
+]

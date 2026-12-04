@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_matmul.py::test_multiply",
+  "grader_tests/test_matmul.py::test_identity",
+  "grader_tests/test_matmul.py::test_mismatch_raises"
+]

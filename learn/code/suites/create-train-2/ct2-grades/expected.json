@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_grades.py::test_letters",
+  "grader_tests/test_grades.py::test_average",
+  "grader_tests/test_grades.py::test_bad_input_raises"
+]

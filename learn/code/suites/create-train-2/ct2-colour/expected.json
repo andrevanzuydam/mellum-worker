@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_colours.py::test_hex_to_rgb",
+  "grader_tests/test_colours.py::test_rgb_to_hex",
+  "grader_tests/test_colours.py::test_bad_input_raises"
+]
