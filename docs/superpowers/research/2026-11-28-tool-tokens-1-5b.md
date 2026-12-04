@@ -97,6 +97,14 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-05: `nudge/unchanged-read` screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
+  runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
+  off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
+  after a note was another read 1,620 times, bash 861, an edit 38. Reads rose from 2,242 to 2,708; edits and
+  writes stayed near 64. With thinking on, 391 notes, followed by bash 183, read 177, edit 22. So the re-read is
+  a symptom: the model reads because it does not know what to write next, and taking the text away does not tell
+  it. The thinking-on gain (2 to 5 of 24, roman passed once) is a lead at this n, not a result. The unit stays
+  opt-in and out of every preset.
 - 2026-12-04: u900-t5 (u900-t4 trained on `data_create_b2`, the create-train and create-train-2 teacher batches
   run with `tool/scaffold` on, plus replay of three older sets; 829 updates, val loss 0.646 to 0.616) against
   u900-t4 on the basic check, repeat 3 (24 sessions an arm), the scaffold screen's remedies, runs in
