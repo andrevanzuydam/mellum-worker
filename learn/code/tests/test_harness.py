@@ -407,6 +407,28 @@ def test_score_details_counts_expected_failures(tmp_path):
     assert "test_add" in tail
 
 
+def test_score_details_fails_a_module_that_hangs_instead_of_waiting(tmp_path, monkeypatch):
+    suite_dir = tmp_path / "suites" / "hangs"
+    (suite_dir / "tests").mkdir(parents=True)
+    (suite_dir / "tests" / "test_spin.py").write_text(
+        "from spin import spin\n\ndef test_spin():\n    assert spin() == 1\n")
+    (suite_dir / "expected.json").write_text(json.dumps(["grader_tests/test_spin.py::test_spin"]))
+    (suite_dir / "task.md").write_text("Write spin.py.\n")
+    suite = harness.load_suite(tmp_path / "suites", "hangs")
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    (workspace / "spin.py").write_text("def spin():\n    while True:\n        pass\n")
+    monkeypatch.setattr(harness, "GRADER_TIMEOUT", 5)
+    start = time.monotonic()
+    passed, tail, missing, checks_ran = harness.score_workspace_details(workspace, suite)
+    assert time.monotonic() - start < 30
+    assert not passed
+    assert missing == ["grader_tests/test_spin.py::test_spin"]
+    assert "timed out" in tail
+    assert not [p for p in subprocess.run(["pgrep", "-f", str(workspace)], capture_output=True,
+                                          text=True).stdout.split()], "the hung grader is left running"
+
+
 def test_check_groups_counts_each_module_both_ways(tmp_path):
     suite_dir = tmp_path / "suites" / "twophase"
     (suite_dir / "tests").mkdir(parents=True)

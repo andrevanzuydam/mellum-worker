@@ -852,6 +852,7 @@ def grade_env(workspace: Path) -> dict[str, str]:
 
 
 COMPLEXIPY = "9.0.0"
+GRADER_TIMEOUT = 120  # seconds the hidden grader may run; a module that hangs fails instead of stalling the batch
 
 
 def grade(workspace: Path) -> list[tuple[str, bool, str]]:
@@ -1134,10 +1135,21 @@ def score_workspace_details(
         if (workspace / "pyproject.toml").is_file()
         else ["uvx", "pytest", "-q", "-rA", "grader_tests"]
     )
-    result = subprocess.run(
-        command, cwd=workspace, capture_output=True, text=True, check=False,
-        env={**os.environ, "PYTHONPATH": str(workspace)},
+    # A module that loops forever would hold the grader, and the whole batch behind it, with no end; kill the
+    # grader's whole process group at GRADER_TIMEOUT and fail the session.
+    child = subprocess.Popen(
+        command, cwd=workspace, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        env={**os.environ, "PYTHONPATH": str(workspace)}, start_new_session=True,
     )
+    try:
+        stdout, stderr = child.communicate(timeout=GRADER_TIMEOUT)
+        returncode = child.returncode
+    except subprocess.TimeoutExpired:
+        os.killpg(child.pid, signal.SIGKILL)
+        stdout, stderr = child.communicate()
+        stderr += f"\ngrader timed out after {GRADER_TIMEOUT} s"
+        returncode = -1
+    result = subprocess.CompletedProcess(command, returncode, stdout, stderr)
     output = (result.stdout + result.stderr).strip()
     # A collection error (or no tests collected) means the hidden checks never
     # executed -- usually because the workspace lacks a module they import. That

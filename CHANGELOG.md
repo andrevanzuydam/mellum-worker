@@ -337,6 +337,7 @@ Versions match git tags; pin one in both install lines.
 ### Fixed
 
 - The quality check in `learn/code/harness.py` pins complexipy (9.0.0) and excludes the test folders with globs (`tests/**`). complexipy 8 changed `--exclude` from a folder name to a glob, so the unpinned install had started grading `tests/`, `grader_tests/` and `acceptance/` too, and a run whose own test file did not parse failed quality with a clean module. Basic-check sessions graded since that release may show quality failures that were never in the module.
+- The hidden grader in `learn/code/harness.py` now stops after 120 seconds and fails the session. A module that looped forever held the grader with no end, and the whole batch waited behind it: one basic-check session stalled a run for 48 minutes. The timeout kills the grader's whole process group, so no test process is left spinning.
 - `guard_blocks` in a lesson harness run.json now counts a block from any guard. It counted only the foreground-server refusal, so a run where `guard/repeat-loops` blocked 81 calls read 0. A block is now a call Pi ended with no tool result, leaving out Pi's own skips for truncated or invalid arguments.
 - **The `mellum-verify` gate now says why each test fails, not just which.** It used to hand
   back the last 1,200 characters of pytest output. With many tests, that tail was only PASSED and
