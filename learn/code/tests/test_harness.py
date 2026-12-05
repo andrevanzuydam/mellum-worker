@@ -718,6 +718,21 @@ def test_grade_ignores_a_copied_tests_dir(tmp_path):
     assert results["ruff"] is True
 
 
+def test_grade_complexipy_ignores_the_test_folders(tmp_path):
+    # complexipy 8 changed what --exclude matches: a bare folder name ("tests") stopped excluding anything and
+    # only a glob ("tests/**") works, while older releases read it the other way round. The harness installs it
+    # unpinned, so on 9.0.0 the quality check analysed tests/ and grader_tests/ and failed a clean module when
+    # the worker's own test file did not parse (r1d basic check, 2026-12-05). Test code is not graded for quality.
+    workspace = _workspace(tmp_path, "def fizz(n: int) -> str:\n    return str(n)\n")
+    branches = "".join(f"    if x == {i}:\n        return {i}\n" for i in range(12))
+    for folder in ("tests", "grader_tests", "acceptance"):
+        (workspace / folder).mkdir()
+        (workspace / folder / "test_broken.py").write_text("def test_x(:\n    pass\n")
+        (workspace / folder / "test_complex.py").write_text("def f(x):\n" + branches + "    return -1\n")
+    results = {name: (ok, detail) for name, ok, detail in harness.grade(workspace)}
+    assert results["complexipy"][0] is True, results["complexipy"]
+
+
 def test_grade_ignores_a_dot_venv(tmp_path):
     # The worker runs `uv` during its task, so a .venv exists at grade time.
     # ruff's --exclude REPLACES its built-in excludes (which include .venv), so

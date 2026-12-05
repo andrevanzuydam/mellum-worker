@@ -851,23 +851,29 @@ def grade_env(workspace: Path) -> dict[str, str]:
             if k != "VIRTUAL_ENV"} | {"PYTHONPATH": str(workspace)}
 
 
+COMPLEXIPY = "9.0.0"
+
+
 def grade(workspace: Path) -> list[tuple[str, bool, str]]:
     workspace = Path(workspace)
     (workspace / "pyrefly.toml").write_text(
         'project-includes = [\n    "**/*.py",\n]\n'
         'project-excludes = [\n    "tests/**",\n    "acceptance/**",\n]\n')
-    def tool(name: str, *args: str) -> list[str]:
+    def tool(name: str, *args: str, pin: str = "") -> list[str]:
+        spec = f"{name}=={pin}" if pin else name
         if (workspace / "pyproject.toml").is_file():
-            return ["uv", "run", "--with", name, name, *args]
-        return ["uvx", name, *args]
+            return ["uv", "run", "--with", spec, name, *args]
+        return ["uvx", spec, *args] if not pin else ["uvx", "--from", spec, name, *args]
 
     commands = (
         ("ruff", tool("ruff", "check", "--select", "F,E9", "--extend-exclude", "tests",
                       "--extend-exclude", "grader_tests", "--extend-exclude", "acceptance", ".")),
         ("pyrefly", tool("pyrefly", "check", ".")),
+        # Pinned: complexipy 8 changed --exclude from a folder name to a glob, so an unpinned install moved
+        # the quality bar under every run. Test code is excluded; only the worker's own modules are graded.
         ("complexipy", tool("complexipy", "--max-complexity-allowed", "10",
-                            "--exclude", "tests", "--exclude", "grader_tests",
-                            "--exclude", "acceptance", ".")),
+                            "--exclude", "tests/**", "--exclude", "grader_tests/**",
+                            "--exclude", "acceptance/**", ".", pin=COMPLEXIPY)),
     )
     results = []
     for name, command in commands:
