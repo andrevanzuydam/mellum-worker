@@ -97,6 +97,17 @@ expected) before the fix.
   don't credit it. u900-t3 on llama.cpp, the t2 Easy remedies, repeat 1 each mode: thinking on 0/1 (94 requests, 39
   tool errors), off 0/1 (44 requests, 7 tool errors), each 4 checks missing, both stopping by 184 s. The repair can't
   act on the 1.5B: its calls use DeepSeek's markers, not `<tool_call>` text.
+- 2026-12-05: the edit-or-read choice. A stub-fill probe (`out/fill_probe.py`, local) samples the served model 8
+  times at each of the 14 held-out steps where the teacher filled a scaffold stub, from the teacher's exact
+  context (temperature 0.6, top_p 0.95), and counts an edit that targets the stub, drops the NotImplementedError
+  and parses. u900-t5: thinking off 3/112 (read 102), on 13/112; on 20 fill steps it trained on, off 4/80. The
+  teacher data does have the step (all 64 scaffold sessions fill within 4 to 14 turns), so the student is not
+  learning it. Theory: the per-example mean loss gives the tool-name token about 1/25 of a short read step but
+  about 1/300 of a fill step. `train_sft.py --decision-weight` (d67df829, test-first) adds the mean cross-entropy
+  of every token after the tool separator. u900-t6dw: t5 final plus 150 updates on 600 rows of `data_create_b2`,
+  weight 1.0, val loss 0.530. Fills at checkpoints 50/100/final: off 23/41/45 of 112, on 2/24/1. Thinking off
+  moved a lot, thinking on did not and swings between checkpoints. The round is also an extra epoch, so the
+  control (u900-t6ct, the same round with no weight) runs next; until it is in, the weight's share is a theory.
 - 2026-12-05: `nudge/unchanged-read` screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
