@@ -120,6 +120,17 @@ expected) before the fix.
   `python -c` repeated (one 273 times), and the 7 stub-left sessions ran 90 to 470 bash calls with 1 to 3 edits.
   Thinking on: no module 8 (t5 0), logic wrong 9, crashes 4. The weight fixes the decision it targets; the
   next limits are code correctness and the repeated-call loop, which the earlier escape-token work also hit.
+- 2026-12-05: `check/spec-clauses` screen (7919e85b) on u900-t6dw-final, the bc-t6dw remedies plus the unit, repeat
+  3 (`runs/2026-12-05-basic-check-spec-clauses`). Sorting it found a harness bug: complexipy 8 changed `--exclude`
+  from a folder name to a glob, and the harness installed it unpinned, so the quality check graded `tests/` and
+  `grader_tests/` and failed a clean module whenever the model's own test file did not parse. Fixed test-first
+  (11d2f5e2: pinned 9.0.0, `tests/**` globs). Re-graded with the fix, passes of 24 (recorded in brackets): t4 on 4
+  (3), off 2 (2); t5 on 3 (2), off 5 (4); t6dw on 3 (3), off 5 (4); with the unit on 6 (4), off 5 (1). With
+  thinking on, clamp passed 3 of 3, the first task to pass every repeat on this check. The unit sent the student
+  back in 16 sessions with thinking off (36 sends) and 18 with it on; with thinking off every reply was bash and no
+  session then touched a test file, with thinking on 17 replies were text, 19 bash, and 2 sessions wrote a test.
+  So the student does not act on the message, and the on gain (3 to 6 of 24) is a lead at this n that the sends
+  cannot explain as clause tests. The step the message asks for is what `data_clauses_b1` teaches.
 - 2026-12-05: code correctness. The t6dw basic-check modules that fail on logic mostly drop the spec's second
   clause, not the core algorithm: `unique` has no `key=` (5 sessions), `median` sorts the caller's list, `initials`
   gets the format wrong, and 1 or 2 of the 3 grader tests usually pass. A direct-write probe (`out/write_probe.py`,
