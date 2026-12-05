@@ -141,6 +141,21 @@ expected) before the fix.
   agent prompt they reply with empty text, a tool call or a repeated line (t6dw off 0/64, all "no code"), so the
   probe measures format, not code, for them. Theory: the 1.5B writes the first clause it reads and loses the
   rest, with or without the loop; the lever is something that checks every clause, not more of the same data.
+- 2026-12-05: u900-t7cl, t6dw-final plus 475 updates on 1,600 rows of `data_clauses_b1` and 300 of
+  `data_create_b2`, both modes, decision weight 1.0 (`out/r1d-u900-t7cl.sh`, local). Val loss 0.478 to 0.451,
+  marker 36/36 at every eval from update 150. Basic check, repeat 3 (`runs/2026-12-05-basic-check-t7cl`,
+  `out/bc-t7.sh`); the re-grade changed nothing. Passes of 24 against t6dw re-graded (in brackets): bc-t6dw
+  remedies on 6 (3), off 9 (5); plus `check/spec-clauses` on 8 (6), off 6 (5). Plain thinking off passed chunk
+  and clamp 3 of 3 each. Across the four arms every pass is chunk, clamp, median or roman, plus one unique with
+  the unit on; initials, runlength and temperature passed 0 of 12 each. Failures over 96 sessions: crashes or a
+  wrong API 29, wrong logic 26, no module 6, stub left 5, a hang 1. What the student did when the unit sent it
+  back (t6dw in brackets): thinking off 15 sessions (16), 31 sends (36), first move bash 24, text 6, read 1 (bash
+  36), wrote a test after a send in 2 (0), passed after a send 3 (0); thinking on 18 sessions (18), 43 sends
+  (40), bash 19, text 14, read 8, write 1, edit 1, wrote a test in 6 (2), passed in 6 (2). So the student now
+  answers the message with a test a little more often, and plain gained more than the unit did. The round has
+  no control: it is also 475 more updates, so crediting the clause rows over more training is a theory that a
+  no-clause round of the same length would settle. With thinking off the unit now loses to plain (6 against 9),
+  a lead at this n.
 - 2026-12-05: `nudge/unchanged-read` screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
