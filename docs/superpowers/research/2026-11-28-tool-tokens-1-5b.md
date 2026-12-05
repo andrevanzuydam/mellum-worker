@@ -108,6 +108,10 @@ expected) before the fix.
   weight 1.0, val loss 0.530. Fills at checkpoints 50/100/final: off 23/41/45 of 112, on 2/24/1. Thinking off
   moved a lot, thinking on did not and swings between checkpoints. The round is also an extra epoch, so the
   control (u900-t6ct, the same round with no weight) runs next; until it is in, the weight's share is a theory.
+- 2026-12-05: the control, u900-t6ct (the t6dw round with no weight, val loss 0.544). Fills at 50/100/final: off
+  0/9/2 of 112 (read 111/100/65), on 7/23/10. So with thinking off the weight did the work: 45 against 2 on the
+  same data and updates. With thinking on the weight did not help (t6dw 2/24/1 against the control's 7/23/10).
+  Next: the basic check on u900-t6dw-final, the bc-t5 remedies, repeat 3 (`out/bc-t6dw.sh`, local).
 - 2026-12-05: `nudge/unchanged-read` screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
