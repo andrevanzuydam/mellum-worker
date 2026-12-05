@@ -120,6 +120,16 @@ expected) before the fix.
   `python -c` repeated (one 273 times), and the 7 stub-left sessions ran 90 to 470 bash calls with 1 to 3 edits.
   Thinking on: no module 8 (t5 0), logic wrong 9, crashes 4. The weight fixes the decision it targets; the
   next limits are code correctness and the repeated-call loop, which the earlier escape-token work also hit.
+- 2026-12-05: code correctness. The t6dw basic-check modules that fail on logic mostly drop the spec's second
+  clause, not the core algorithm: `unique` has no `key=` (5 sessions), `median` sorts the caller's list, `initials`
+  gets the format wrong, and 1 or 2 of the 3 grader tests usually pass. A direct-write probe (`out/write_probe.py`,
+  local; each module asked for in one reply, no tools, 8 a task, graded by the hidden grader, checked green on a
+  correct module and red on a broken one first): base distill thinking on 31/64, off 14/64. Its misses are the
+  same kind: the wrong function name (`chunks` for `chunk`), a generator for a list, the module wrapped in a
+  `def runlength.py()`, a format read loosely. u900-t5 and t6dw-final cannot be read on this probe: outside the
+  agent prompt they reply with empty text, a tool call or a repeated line (t6dw off 0/64, all "no code"), so the
+  probe measures format, not code, for them. Theory: the 1.5B writes the first clause it reads and loses the
+  rest, with or without the loop; the lever is something that checks every clause, not more of the same data.
 - 2026-12-05: `nudge/unchanged-read` screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
