@@ -73,6 +73,7 @@ row is one problem and the unit that answers it; the last column is the
 | Pathology | Remedy unit | Evidence | Switch on |
 | --- | --- | --- | --- |
 | Finishes with lint or type errors | `check/code-quality`: Runs the quality checks before finishing | unit-tested; not measured on the suites | `/remedy on check/code-quality` |
+| Builds the spec's first clause and drops a later one, and its own tests never name the dropped one | `check/spec-clauses`: At finish, lists each spec clause whose backticked names no test uses yet, and sends it back to test them | r1d basic check, u900-t6dw: failing modules missed a later clause (`key=`, no-mutate, a format); unmeasured | `/remedy on check/spec-clauses` |
 
 ### Workflows
 

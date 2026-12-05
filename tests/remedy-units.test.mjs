@@ -485,3 +485,67 @@ test("nudge/unchanged-read answers a read of an unchanged, already-seen file wit
 	assert.equal(seen({ path: "big.py" }, big), undefined);
 	assert.equal(seen({ path: "big.py" }, big), undefined, "a file too big to show whole is never noted");
 });
+
+test("check/spec-clauses splits the spec into clauses and holds the finish until each named one is tested", async () => {
+	// The u900-t6dw basic check (2026-12-05): failing modules mostly built the spec's first clause and dropped a later
+	// one (a `key=` argument, "does not change the list", an exact format), and the model's own tests never named it.
+	const unit = await import("../remedies/check/spec-clauses.ts");
+	const pi = fakePi();
+	unit.default(pi);
+	assert.deepEqual(pi.events(), ["agent_before_settle", "before_agent_start"]);
+	assert.ok(unit.meta.pathology && unit.meta.does && unit.meta.evidence);
+
+	const spec = "Create `things.py` at the project root.\n\n`pick(items)` returns the first item; an empty list " +
+		"gives `None`. With `key=` a function, it returns the first item the function accepts. The output reads " +
+		"`\"A.B.\"` for two parts. It does not change the list it is given.\n\nAdd tests under `tests/` and run the " +
+		"test command.";
+	const cs = unit.clauses(spec);
+	const texts = cs.map((c) => c.text);
+	assert.ok(texts.some((t) => t.startsWith("`pick(items)` returns the first item")), "the signature clause");
+	assert.ok(texts.includes("an empty list gives `None`."), "a semicolon starts a new clause");
+	assert.ok(texts.some((t) => t.includes("\"A.B.\"")), "full stops inside backticks do not split a clause");
+	assert.ok(texts.includes("It does not change the list it is given."), "a clause with no names is kept");
+	assert.ok(!texts.some((t) => t.startsWith("Create ")), "the file line is not a requirement");
+	assert.ok(!texts.some((t) => t.startsWith("Add tests")), "nor is the instruction to test");
+	assert.deepEqual(cs.find((c) => c.text.startsWith("With")).needs, ["key="]);
+	assert.deepEqual(cs.find((c) => c.text.startsWith("`pick")).needs, ["pick("]);
+	assert.deepEqual(cs.find((c) => c.text.startsWith("The output")).needs, ["A.B."]);
+	const blank = unit.clauses("`f(x)` returns a value. A blank `x` gives `\"\"`.");
+	assert.deepEqual(blank.map((c) => c.needs), [["f("], []], "an empty literal is no name to look for, but its clause stays");
+
+	const dir = mkdtempSync(join(tmpdir(), "spec-clauses-"));
+	const settle = (n) => pi.handlers.agent_before_settle[0]({ entries: [{ type: "custom_message", customType: "x", content: "earlier", display: false }] }, { cwd: dir });
+	assert.equal(settle(), undefined, "no spec seen yet: never blocks");
+	pi.fire("before_agent_start", { prompt: spec });
+
+	const first = settle();
+	assert.equal(first.continue, true);
+	assert.equal(first.entries[0].content, "earlier", "keeps the earlier handlers' entries");
+	const msg = first.entries.at(-1).content;
+	assert.match(msg, /`key=`/, "names the untested clause");
+	assert.match(msg, /does not change the list/, "lists the clauses it cannot check by name, once");
+	assert.match(msg, /tests\//);
+
+	const { mkdirSync } = await import("node:fs");
+	mkdirSync(join(dir, "tests"));
+	writeFileSync(join(dir, "tests", "test_things.py"),
+		"from things import pick\n\ndef test_pick():\n    assert pick([1]) == 1\n    assert pick([]) is None\n");
+	const second = settle();
+	const msg2 = second.entries.at(-1).content;
+	assert.match(msg2, /`key=`/, "still untested");
+	assert.doesNotMatch(msg2, /\bpick\(items\)` returns/, "a tested clause is not listed");
+	assert.doesNotMatch(msg2, /does not change the list/, "the unnamed clauses are shown only once");
+
+	writeFileSync(join(dir, "tests", "test_things.py"), "from things import pick\n\ndef test_all():\n" +
+		"    assert pick([1]) == 1\n    assert pick([]) is None\n    assert pick([1, 2], key=lambda x: x > 1) == 2\n" +
+		"    assert out() == 'A.B.'\n");
+	assert.equal(settle(), undefined, "every named clause has a test: it may finish");
+
+	const pi2 = fakePi();
+	unit.default(pi2);
+	pi2.fire("before_agent_start", { prompt: spec });
+	const dir2 = mkdtempSync(join(tmpdir(), "spec-clauses-"));
+	const s2 = () => pi2.handlers.agent_before_settle[0]({}, { cwd: dir2 });
+	assert.ok(s2() && s2() && s2());
+	assert.equal(s2(), undefined, "gives up after three sends, never blocks for ever");
+});
