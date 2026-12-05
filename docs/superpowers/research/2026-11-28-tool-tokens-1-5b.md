@@ -112,6 +112,14 @@ expected) before the fix.
   0/9/2 of 112 (read 111/100/65), on 7/23/10. So with thinking off the weight did the work: 45 against 2 on the
   same data and updates. With thinking on the weight did not help (t6dw 2/24/1 against the control's 7/23/10).
   Next: the basic check on u900-t6dw-final, the bc-t5 remedies, repeat 3 (`out/bc-t6dw.sh`, local).
+- 2026-12-05: basic check on u900-t6dw-final (`runs/2026-12-05-basic-check-t6dw`), the bc-t5 remedies, repeat 3.
+  Passed: thinking off 4/24 (t5 4/24), on 3/24 (t5 2/24); no task passed all 3. Where thinking off broke: no
+  module 0 (t5 8), stub left 7 (6), crashes 4 (2), logic wrong 8 (3), quality 1 (1). So the probe gain is real in
+  the sessions (every session wrote its module, reads fell from 2,242 to 118), but it moved failures from
+  stalling to wrong code, not to passes. The loop moved too: 3,276 bash calls, most of them the same one-line
+  `python -c` repeated (one 273 times), and the 7 stub-left sessions ran 90 to 470 bash calls with 1 to 3 edits.
+  Thinking on: no module 8 (t5 0), logic wrong 9, crashes 4. The weight fixes the decision it targets; the
+  next limits are code correctness and the repeated-call loop, which the earlier escape-token work also hit.
 - 2026-12-05: `nudge/unchanged-read` screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
