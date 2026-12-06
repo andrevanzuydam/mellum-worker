@@ -2,7 +2,7 @@
 ("t", caption, rows) table with a header row."""
 
 TITLE = "Why a small model needs a teacher to call tools"
-SUB = "Distilling Mellum into a 1.5B coding worker  ·  mellum-worker  ·  Andre van Zuydam  ·  5 December 2026"
+SUB = "Distilling Mellum into a 1.5B coding worker  ·  mellum-worker  ·  Andre van Zuydam  ·  6 December 2026"
 
 C = "<font face='Courier'>"
 E = "</font>"
@@ -14,8 +14,9 @@ ABSTRACT = (
     "harness, and its passing sessions become the student's training rows. The student has been given nine new "
     "tokens for the tool-call markers, a fixed chat template and a round of low-rank adaptation (LoRA) on a "
     "laptop. It now writes a well-formed call wherever one belongs, and it picks up a new tool once it has seen "
-    "the teacher use it. It still passes only 3 or 4 of 24 sessions on a held-out check of eight small modules, "
-    "so the rest of this paper traces where those sessions break and what each change moved."
+    "the teacher use it. Its best round passes 29 of 96 sessions on a held-out check of eight small modules, and "
+    "three of the eight have never passed at all. The rest of this paper traces where those sessions break and "
+    "what each change moved, down to the quotes inside the strings the student writes."
 )
 
 BLOCKS = [
@@ -74,12 +75,15 @@ BLOCKS = [
     ]),
 
     ("h", "4  What moved, and what didn't"),
-    ("t", "Basic check by training round: passes of 24 a mode, three runs a task, unless marked.", [
+    ("t", "Basic check by training round: passes of 24 a mode, three runs a task, unless marked. Re-graded after "
+          "a fix to the quality check (section 6).", [
         ["Round", "What it added", "Thinking on", "Thinking off"],
         ["u900-t3", "take-over data", "0/8 (one run)", "0/8 (one run)"],
-        ["u900-t4", "teacher runs that create a module", "3/24", "2/24"],
-        ["u900-t5", "teacher runs with the scaffold tool", "2/24", "4/24"],
-        ["u900-t6dw", "a weight on the tool-name token", "3/24", "4/24"],
+        ["u900-t4", "teacher runs that create a module", "4/24", "2/24"],
+        ["u900-t5", "teacher runs with the scaffold tool", "3/24", "5/24"],
+        ["u900-t6dw", "a weight on the tool-name token", "3/24", "5/24"],
+        ["u900-t7ct", "475 more updates, no clause rows", "4/24", "6/24"],
+        ["u900-t7cl", "the same, with the clause rows", "6/24", "9/24"],
     ]),
     ("p",
      "The pass count has barely moved, but the place where sessions break has moved a lot, and each move has "
@@ -119,7 +123,7 @@ BLOCKS = [
     ("p",
      "With thinking off the weight did the work, 45 fills against 2 on the same data and the same number of "
      "updates! With thinking on it didn't help. In the basic check every thinking-off session now writes its "
-     "module, and the re-reads fell from 2,242 to 118. The passes stayed at 4 of 24 all the same, because the "
+     "module, and the re-reads fell from 2,242 to 118. The passes stayed at 5 of 24 all the same, because the "
      "failures moved from stalling to wrong code, and to a new loop of the same one-line "
      f"{C}python -c{E} check."),
 
@@ -133,25 +137,74 @@ BLOCKS = [
      "of 64 with thinking on and 14 of 64 with it off, and its misses are the same kind - a misnamed function, a "
      "generator where a list was asked for, a format read loosely."),
     ("p",
-     "This is a theory until the next screen runs: the 1.5B builds the first clause it reads and lets the rest "
-     f"go, with or without an agent around it. The first lever is a remedy, {C}check/spec-clauses{E}, which will "
-     "separate the spec into clauses the moment the task is delivered. When the model tries to finish, the remedy will "
-     "look for each clause's named parts in the tests, and if a clause has none, it will list that clause and send "
-     "the model back, up to three times. It holds nothing of any task, the clauses come from the prompt itself. "
-     "The second lever is training data. Mellum will run 120 sessions with the remedy switched on, and whenever it "
-     "is sent back, the test it writes for the skipped clause will be captured as a training row."),
+     f"The lever we built is a remedy, {C}check/spec-clauses{E}. When the task is delivered, it will separate the "
+     "spec into clauses, and when the model tries to finish, it will look for each clause's named parts in the "
+     "tests. If a clause has none, it will list that clause and send the model back, up to three times. It holds "
+     "nothing of any task, the clauses come from the prompt itself."),
+    ("p",
+     "Screening it found a harness bug first. The code-quality grader had been installed unpinned, a new release "
+     "changed what its exclude option means, and it began grading the model's own test files, so a clean module "
+     "failed whenever a test file didn't parse. The fix pins the tool and was shown failing first, and every round "
+     "from u900-t4 on was re-graded with it. With the remedy on, the student was sent back in 34 sessions and almost never "
+     "acted on the message: with thinking off every reply was bash and no session touched a test file."),
+    ("p",
+     "So the second lever is data. Mellum ran 120 training sessions with the remedy on and passed 106, and it was "
+     "sent back in 86 of them. The 1,396 rows that come after a send show the teacher reading its tests and "
+     "writing the one for the clause it skipped. u900-t7cl trained 475 updates on those sessions, and u900-t7ct, "
+     "the control, trained the same base for the same 475 updates with the clause-answer rows taken out."),
+    ("t", "Basic check over all four arms (thinking on and off, with and without the remedy), passes of 96.", [
+        ["Round", "Passes", "Wrote a test after a send (on / off)"],
+        ["u900-t6dw", "19", "2 / 0"],
+        ["u900-t7ct (control)", "23", "9 / 5"],
+        ["u900-t7cl", "29", "6 / 2"],
+    ]),
+    ("p",
+     "The extra updates bought about 4 passes and the clause rows about 6 more, but the control answered the "
+     "remedy with a test at least as often as t7cl did. So the clause rows didn't teach the student to answer the "
+     "message, and at 24 sessions an arm a gap of 2 or 3 passes is a lead, not a result. The remedy against no "
+     "remedy is still not a win, so it stays opt-in. Every pass in every arm is chunk, clamp, median or roman, "
+     "and initials, runlength and temperature passed 0 of 12 in every one."),
 
-    ("h", "7  What is measured, and what is theory"),
+    ("h", "7  The quotes inside the code"),
+    ("p",
+     "The three tasks that never pass had a second fault hiding underneath. The quality check runs ruff, and ruff "
+     "names a syntax error where it would normally give a rule code, so the check's parser skipped the line and "
+     "a module that Python couldn't import was allowed to finish. With that fixed, the same t7cl model was run "
+     "again. The check fired 49 times in 21 sessions, and none of the 21 ended with a module that parses. Its "
+     "first move after the message was bash, a read or plain text, never an edit to the line it was shown."),
+    ("p",
+     "Of the 34 modules that don't parse across both runs, 24 break on a string, in one of three shapes: an empty string "
+     f"collapsed to a single quote ({C}return\"{E}), a docstring that mentions an empty string and runs away into "
+     f"a row of quotes, and a message holding double quotes inside a double-quoted string "
+     f"({C}ValueError(\"Reading must contain \"C\" or \"F\"){E}). Those are exactly the three tasks: initials and "
+     "runlength need an empty string, and temperature needs a quoted unit in its message."),
+    ("p",
+     "Each string the student writes travels inside the tool call's arguments, which are themselves text in "
+     "double quotes, so every double quote in the code is escaped once more on the way out. A probe asks the student for one small module twenty times a shape. It "
+     "wrote an empty string in single quotes 20 of 20 times, but a message holding a quoted letter only 5 of 20, "
+     "because it copies the text's double quotes straight into a double-quoted string. A line in the system "
+     "prompt asking for single quotes made it worse, 3 of 20. In the teacher's code, a string holding the other "
+     "kind of quote is about 1 in 100 strings, so the student has hardly ever seen the switch."),
+    ("p",
+     "This is a theory until the next round runs: a string in single quotes needs no escape inside the call, so "
+     "rows written that way will teach the student a string it can get right. A rewrite will switch the teacher's "
+     "plain double-quoted strings to single quotes, and it will keep a change only when the code parses to the "
+     "same tree, so the meaning never changes. About 93% of the teacher's strings are now in single quotes, "
+     "against 15% before. u900-t7sq is t7cl's exact recipe on those rows, so the quotes are the only change, and "
+     "the probe and the basic check will settle it."),
+
+    ("h", "8  What is measured, and what is theory"),
     ("b", [
         "<b>Measured</b> - the token change and the template (both under test), the marker rate, every pass count "
-        "above, the fill probe with its control, and the base model's one-reply score.",
+        "above, the fill probe with its control, the base model's one-reply score, the clause rows against their "
+        "control, and the quote probe.",
         "<b>Theory</b> - that the loss is the general cause of weak tool choices, beyond the one probe the control "
-        "backs; that dropping clauses is a reading limit of a model this size; and that clause-test rows will "
-        "teach the student to keep every clause. Each one has a run that can prove it wrong.",
+        "backs; that dropping clauses is a reading limit of a model this size; and that single-quoted rows will "
+        "fix the strings that keep three tasks at zero. Each one has a run that can prove it wrong.",
     ]),
     ("p",
      "None of this is finished, and the student is still a long way from the teacher. Every change above came "
      "from reading where the sessions actually broke, and each one was kept or dropped on what the next run "
      "showed. Bottom line is, the student now calls its tools in the right form and at the right step, and what "
-     "is left is getting the code inside those calls right..."),
+     "is left is getting the code inside those calls right, starting with its quotes..."),
 ]

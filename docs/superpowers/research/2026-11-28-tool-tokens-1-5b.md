@@ -195,6 +195,8 @@ expected) before the fix.
   13, so the prose rule makes it worse. The student copies the text's double quotes into a double-quoted string
   and never switches to single quotes. A single-quoted string needs no JSON escape, which is the theory behind the
   next step: rewrite the teacher's double-quoted strings to single quotes and see whether the probe moves.
+  Correction (2026-12-06, same day): not every broken module breaks on a string. Read line by line, 24 of the 34
+  do (t7cl 9 of 15, t7fx 15 of 19); the other 10 break on a bracket, a leaked tool marker or a stray `...`.
  screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
