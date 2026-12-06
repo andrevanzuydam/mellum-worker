@@ -156,7 +156,21 @@ expected) before the fix.
   no control: it is also 475 more updates, so crediting the clause rows over more training is a theory that a
   no-clause round of the same length would settle. With thinking off the unit now loses to plain (6 against 9),
   a lead at this n.
-- 2026-12-05: `nudge/unchanged-read` screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
+- 2026-12-06: u900-t7ct, the control for t7cl: the same t6dw-final base, 475 updates and 1,900 rows, with the
+  clause-answer rows of `data_clauses_b1` taken out (`data_clauses_b1_pre`, 6.2M tokens against 7.5M;
+  `out/r1d-u900-t7ct.sh`, local). Val loss 0.453, marker 34/36 at the last two evals. Basic check, repeat 3
+  (`runs/2026-12-05-basic-check-t7ct`, `out/bc-t7ct.sh`); the re-grade changed nothing. One plain-off roman
+  session hung the grader for 48 minutes on a looping module; the grader was killed and the session counts as a
+  fail (the harness timeout landed after, 1cac8eca). Passes of 24, t7ct against t7cl and t6dw: plain on 4 (6, 3),
+  off 6 (9, 5); plus `check/spec-clauses` on 7 (8, 6), off 6 (6, 5). Over the four arms: t6dw 19 of 96, the
+  control 23, t7cl 29. Every pass is again chunk, clamp, median or roman; initials, runlength and temperature
+  passed 0 of 12 in every arm. After a send, the control wrote a test in 9 sessions with thinking on and 5 off
+  (t7cl 6, 2) and passed after a send in 6 and 4 (t7cl 6, 3), over 43 and 36 sends. So the extra updates alone
+  bought about 4 passes and the clause rows about 6 more, and the control answered the unit with a test at
+  least as often as t7cl did. The clause rows did not teach the student to answer the unit; whatever t7cl gained
+  is spread over the plain arms, and at 24 sessions an arm a 2 to 3 pass gap per arm is a lead, not a result.
+  The unit against plain: t7cl 14 against 15, the control 13 against 10, so the unit is still not a win.
+ screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
   after a note was another read 1,620 times, bash 861, an edit 38. Reads rose from 2,242 to 2,708; edits and
