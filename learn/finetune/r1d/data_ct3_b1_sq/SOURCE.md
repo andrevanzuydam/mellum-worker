@@ -12,3 +12,5 @@ the same rows as the source set):
   is rewritten, and only where the file parses to the same tree, so the code means the same thing.
 - **When to use it:** only if u900-t7sq, trained on the single-quote copies of the earlier sets, beats u900-t7cl on
   the quote probe and the basic check. Otherwise the next round trains on `data_ct3_b1`.
+
+Not used: u900-t7sq, trained on the single-quote copies of t7cl's sets, scored 19 of 96 on the basic check against t7cl's 29 (2026-12-06), so the next round trains on `data_ct3_b1`.

@@ -228,6 +228,14 @@ expected) before the fix.
   nearly all, and its two misses are a message cut at the line end. The docstring drops: the misses write
   `def square.__doc__ = ...` or `def docstring:`, a wrong statement rather than a broken string, and the rewrite
   never touched docstrings, so why it moved is a theory. The basic check decides whether the probe carries over.
+- 2026-12-06: the u900-t7sq basic check, repeat 3 (`out/bc-t7sq.sh`): plain thinking on 2/24, off 7/24, with
+  `check/spec-clauses` on 3/24, off 7/24, so 19 of 96 against t7cl's 29 and t7ct's 23. It lost on every arm but
+  clauses-off, and the drop sits in chunk, clamp and median, the tasks t7cl already passed. Initials, runlength and
+  temperature stay 0 of 12 each. Of those 36 sessions, 9 end on a module that doesn't parse (6 of them a broken
+  string), 4 have no module, and 23 run and give the wrong answer: a Celsius reading converted anyway, an
+  initials list built with `capitalize('.')`, a `decode` left as the stub. So the probe's quote gain did not carry
+  into the sessions, and the zero tasks now fail on logic more than on strings. The single-quote sets are dropped:
+  the next round trains on `data_ct3_b1`, not `data_ct3_b1_sq`.
  screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
