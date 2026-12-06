@@ -15,6 +15,7 @@ import urllib.request
 URL = os.environ.get("PROBE_URL", "http://127.0.0.1:8091/v1/chat/completions")
 MODEL = os.environ.get("PROBE_MODEL", "r1d")
 SAMPLING = json.loads(os.environ.get("PROBE_SAMPLING", '{"temperature": 0.6, "top_p": 0.95}'))
+SYSTEM = os.environ.get("PROBE_SYSTEM", "You are a coding agent. Use the tools to change files.")
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 12
 TOOLS = [{"type": "function", "function": {
     "name": "write", "description": "Write content to a file. Creates the file if it does not exist.",
@@ -26,6 +27,8 @@ TASKS = {
     "no-quotes": "Create `add.py` with a function `add(a, b)` that returns a + b.",
     "empty-string": 'Create `blank.py` with a function `is_blank(s)` that returns True when `s.strip()` is the empty string `""`.',
     "docstring": "Create `square.py` with a function `square(x)` that returns x * x. Give the function a docstring.",
+    "empty-single": "Create `blank1.py` with a function `is_blank(s)` that returns True when `s.strip()` is the empty string `''` (written with single quotes).",
+    "nested-quote": 'Create `unit.py` with a function `check_unit(u)` that raises ValueError with the message: Unit must be "C" or "F" when `u` is not C or F, and otherwise returns u.',
     "string-literals": "Create `greet.py` with a function `greet(name)` that returns the text Hello, then the name, then an exclamation mark, for example `Hello, Ada!`.",
 }
 
@@ -33,7 +36,7 @@ TASKS = {
 def ask(prompt):
     body = {"model": MODEL, **SAMPLING, "max_tokens": 1500, "tools": TOOLS,
             "chat_template_kwargs": {"enable_thinking": False},
-            "messages": [{"role": "system", "content": "You are a coding agent. Use the tools to change files."},
+            "messages": [{"role": "system", "content": SYSTEM},
                          {"role": "user", "content": prompt}]}
     req = urllib.request.Request(URL, json.dumps(body).encode(), {"Content-Type": "application/json"})
     return json.load(urllib.request.urlopen(req, timeout=300))["choices"][0]["message"]

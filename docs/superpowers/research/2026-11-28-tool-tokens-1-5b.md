@@ -183,6 +183,18 @@ expected) before the fix.
   (`ValueError("Expected \'C\' or \'F\')`), an opened string left on its own line (`result ="`) and a call
   written as `reading.split"",`. This supports the quotes theory (how quotes inside written code are escaped in
   the training rows) but does not settle it; counting the escaped-quote shapes in the rows will.
+- 2026-12-06: the quote count. Every broken final module in t7cl and t7fx (15 and 19) breaks on a string, in
+  three shapes: an empty string collapsed to one quote (`return"`, `result ="`, `.split""`), a docstring that
+  mentions `""` and runs away into a row of quotes, and a message holding double quotes inside a double-quoted
+  string (`ValueError("Reading must contain "C" or "F")`). Those are exactly the zero tasks: initials and
+  runlength need an empty string, temperature needs a quoted unit in its message. In the teacher's Python (write
+  content and edit text, train rows) a string holding the other quote is 0.6 to 1.1% of strings in every set
+  and an escaped same quote 0 to 1.2%; empty strings are 4 to 15%. The quote probe on u900-t7cl, 20 each, thinking
+  off, two new tasks: no quotes 20, empty `""` 18, docstring 17, empty `''` 20, a message holding `"C"` 5, plain
+  string 20. With a system line asking for single quotes (`PROBE_SYSTEM`): nested 3, empty `''` 16, docstring
+  13, so the prose rule makes it worse. The student copies the text's double quotes into a double-quoted string
+  and never switches to single quotes. A single-quoted string needs no JSON escape, which is the theory behind the
+  next step: rewrite the teacher's double-quoted strings to single quotes and see whether the probe moves.
  screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
