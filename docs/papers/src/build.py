@@ -20,7 +20,7 @@ body = ParagraphStyle("body", fontName="Times-Roman", fontSize=10.5, leading=14.
 abs_label = ParagraphStyle("al", fontName="Helvetica-Bold", fontSize=8.5, leading=11, textColor=ACCENT, spaceAfter=3)
 abstract = ParagraphStyle("abs", parent=body, fontName="Times-Italic", fontSize=10, leading=13.6, spaceAfter=0)
 head = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=11.5, leading=15, textColor=ACCENT, spaceBefore=10,
-                      spaceAfter=5)
+                      spaceAfter=5, keepWithNext=1)
 bullet = ParagraphStyle("b", parent=body, spaceAfter=3)
 cap = ParagraphStyle("cap", fontName="Helvetica-Oblique", fontSize=8.5, leading=11, textColor=MUTED, spaceBefore=2,
                      spaceAfter=9)
@@ -42,7 +42,8 @@ def page(canvas, doc):
 def table(caption, rows):
     data = [[Paragraph(x, cellh if i == 0 else cell) for x in r] for i, r in enumerate(rows)]
     n = len(rows[0])
-    widths = [32 * mm, 70 * mm, 34 * mm, 34 * mm] if n == 4 else [52 * mm, 59 * mm, 59 * mm]
+    widths = {3: [52 * mm, 59 * mm, 59 * mm], 4: [32 * mm, 70 * mm, 34 * mm, 34 * mm],
+              5: [58 * mm, 28 * mm, 28 * mm, 28 * mm, 28 * mm]}[n]
     t = Table(data, colWidths=widths, hAlign="LEFT")
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), ACCENT),

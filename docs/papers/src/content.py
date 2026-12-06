@@ -176,8 +176,8 @@ BLOCKS = [
      "Of the 34 modules that don't parse across both runs, 24 break on a string, in one of three shapes: an empty string "
      f"collapsed to a single quote ({C}return\"{E}), a docstring that mentions an empty string and runs away into "
      f"a row of quotes, and a message holding double quotes inside a double-quoted string "
-     f"({C}ValueError(\"Reading must contain \"C\" or \"F\"){E}). Those are exactly the three tasks: initials and "
-     "runlength need an empty string, and temperature needs a quoted unit in its message."),
+     f"({C}ValueError(\"Reading must contain \"C\" or \"F\"){E}). Each shape is something the three tasks "
+     "ask for: initials and runlength need an empty string, and temperature needs a quoted unit in its message."),
     ("p",
      "Each string the student writes travels inside the tool call's arguments, which are themselves text in "
      "double quotes, so every double quote in the code is escaped once more on the way out. A probe asks the student for one small module twenty times a shape. It "
@@ -193,18 +193,46 @@ BLOCKS = [
      "against 15% before. u900-t7sq is t7cl's exact recipe on those rows, so the quotes are the only change, and "
      "the probe and the basic check will settle it."),
 
-    ("h", "8  What is measured, and what is theory"),
+    ("h", "8  Where the three tasks break"),
+    ("p",
+     "Strings are only part of it. When every initials, runlength and temperature session from t7cl, its control "
+     "and the syntax-fix run is sorted by where it broke, strings come to about a third."),
+    ("t", "The three zero tasks: 108 sessions, 36 a task, by where each one broke.", [
+        ["Where it broke", "initials", "runlength", "temperature", "All"],
+        ["a string that doesn't parse", "14", "12", "8", "34"],
+        ["wrong output", "18", "10", "0", "28"],
+        ["a crash or wrong API", "1", "2", "16", "19"],
+        ["no module, or a stub left", "3", "11", "8", "22"],
+        ["other syntax, or a hang", "0", "1", "4", "5"],
+    ]),
+    ("p",
+     f"The wrong output is a format read loosely: {C}'A..L.'{E} or {C}'J.P.'{E} where {C}'J.L.P.'{E} was asked "
+     f"for. The crashes are mostly a reading such as {C}'21.5C'{E} handed straight to {C}float(){E}. The base "
+     "model, asked for each of these modules in one reply, passed initials 1 of 16 and the other two 0 of 16, "
+     "against clamp 12. All three read or build text by more than one rule, and the training data holds little "
+     "code of that kind: most of it is numbers, lists and small classes."),
+    ("p",
+     "So the next teacher batch is aimed at that code. A new training suite of twenty small modules will each "
+     "read or write text by several rules: version strings, money, quoted fields, templates, ordinals and "
+     "plurals, angles written with quote marks, escapes, running times, tables, query strings, ranges, dates, "
+     "sizes and hashtags. None is a basic-check task or a near-copy of one. Every hidden grader was checked green "
+     "on its reference module, red on the empty project, and red on a version of the reference with one clause "
+     "dropped, so a module that loses a rule can't pass. Mellum is running each task three times with the clause "
+     "remedy on, and the passing sessions will become the next round's rows."),
+
+    ("h", "9  What is measured, and what is theory"),
     ("b", [
         "<b>Measured</b> - the token change and the template (both under test), the marker rate, every pass count "
         "above, the fill probe with its control, the base model's one-reply score, the clause rows against their "
-        "control, and the quote probe.",
+        "control, and the quote probe, and where the zero tasks break.",
         "<b>Theory</b> - that the loss is the general cause of weak tool choices, beyond the one probe the control "
-        "backs; that dropping clauses is a reading limit of a model this size; and that single-quoted rows will "
-        "fix the strings that keep three tasks at zero. Each one has a run that can prove it wrong.",
+        "backs; that dropping clauses is a reading limit of a model this size; that single-quoted rows will "
+        "fix the strings the student breaks; and that text-processing rows will fix the logic behind the zero tasks. Each one has a run that can prove it wrong.",
     ]),
     ("p",
      "None of this is finished, and the student is still a long way from the teacher. Every change above came "
      "from reading where the sessions actually broke, and each one was kept or dropped on what the next run "
      "showed. Bottom line is, the student now calls its tools in the right form and at the right step, and what "
-     "is left is getting the code inside those calls right, starting with its quotes..."),
+     "is left is getting the code inside those calls right, starting with its quotes and the text it reads and "
+     "writes..."),
 ]
