@@ -214,6 +214,20 @@ expected) before the fix.
   out from the basic check, for the wrong-output and crash share; (3) take-over at the send-back: the student runs
   until a check sends it back and Mellum answers in the same session, so the rows show repairing the student's own
   fault. Each is a theory until its round is screened.
+- 2026-12-06: the create-train-3 teacher batch (lever 2), 20 text-processing tasks, 3 runs each, with
+  `tool/scaffold` and `check/spec-clauses`, 93 minutes. 36 of 60 passed the hidden tests (create-train 57 of 60);
+  14 of those also passed quality, and the other 22 failed complexity only (a function over complexipy's 10,
+  mostly parsers walking the text a character at a time). 13 of the 24 test failures were bad input that should
+  raise; angle, html, ini, money, ranges and version never passed. So text work is hard for the teacher too.
+  Built `data_ct3_b1` from the 36 (1,611 rows, 882 from the complexity-failed runs; Andre chose all 36) and its
+  single-quote copy `data_ct3_b1_sq`.
+- 2026-12-06: u900-t7sq (lever 1), t7cl's recipe on the single-quote copies of its two sets, `--cache-limit-gb 4`:
+  val loss 0.454 (t7cl 0.451), marker 36/36, 195 minutes, peak 16.5 GB. The quote probe, 20 each, thinking off,
+  against t7cl: a message holding `"C"` 18 (5), empty `""` 20 (18), empty `''` 20 (20), plain string 19 (20), no
+  quotes 20 (20), docstring 11 (17). The nested quote, the shape behind temperature, goes from a quarter to
+  nearly all, and its two misses are a message cut at the line end. The docstring drops: the misses write
+  `def square.__doc__ = ...` or `def docstring:`, a wrong statement rather than a broken string, and the rewrite
+  never touched docstrings, so why it moved is a theory. The basic check decides whether the probe carries over.
  screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
