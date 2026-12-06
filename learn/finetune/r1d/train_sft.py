@@ -123,6 +123,17 @@ def marker_hits(logits, targets, marker=MARKER):
     return int((at & (logits.argmax(-1) == marker)).sum().item()), int(at.sum().item())
 
 
+def apply_cache_limit(gb: float):
+    """Cap MLX's cache of freed buffers at `gb` gigabytes (0: leave MLX's default). The cache is reuse, not working
+    memory: uncapped it held 38 GB on a 48 GB Mac for a run whose peak was 12.5 GB, and with other jobs running the
+    Mac panicked. The cap changes no result, only how much freed memory MLX keeps."""
+    if not gb:
+        return None
+    limit = int(gb * 1024**3)
+    mx.set_cache_limit(limit)
+    return limit
+
+
 def main():
     from mlx.utils import tree_flatten
     import mlx.optimizers as optim
@@ -161,7 +172,10 @@ def main():
     ap.add_argument("--checkpoint-above", type=int, default=0,
                     help="gradient checkpointing only for examples longer than this many tokens (0: always)")
     ap.add_argument("--marker", default="<｜tool▁calls▁begin｜>", help="the token that starts a tool call, for the hit rate")
+    ap.add_argument("--cache-limit-gb", type=float, default=0,
+                    help="cap MLX's cache of freed buffers (0: MLX's default, which can grow far past the peak)")
     a = ap.parse_args()
+    apply_cache_limit(a.cache_limit_gb)
     out = Path(a.out)
     if out.exists():
         raise SystemExit(f"{out} exists: train into a new folder")

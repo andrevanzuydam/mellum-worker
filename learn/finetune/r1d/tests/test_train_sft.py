@@ -122,3 +122,16 @@ def test_decision_weight_adds_the_cross_entropy_of_each_tool_name_token():
     plain = mx.array([1, 2, 3, 4, 5, 6, 7])
     assert mx.allclose(completion_loss(model, plain, 4, sep=sep, decision_weight=2.0), completion_loss(model, plain, 4),
                        atol=1e-5), "a completion with no tool call is unchanged"
+
+
+def test_cache_limit_caps_mlx_buffer_cache_and_zero_leaves_the_default():
+    from train_sft import apply_cache_limit
+    before = mx.set_cache_limit(0)
+    mx.set_cache_limit(before)
+    try:
+        assert apply_cache_limit(3) == 3 * 1024**3
+        assert mx.set_cache_limit(before) == 3 * 1024**3, "the cap is what MLX now holds"
+        assert apply_cache_limit(0) is None
+        assert mx.set_cache_limit(before) == before, "0 leaves MLX's own limit alone"
+    finally:
+        mx.set_cache_limit(before)
