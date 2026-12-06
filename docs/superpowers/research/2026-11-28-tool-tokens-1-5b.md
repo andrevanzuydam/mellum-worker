@@ -170,6 +170,19 @@ expected) before the fix.
   least as often as t7cl did. The clause rows did not teach the student to answer the unit; whatever t7cl gained
   is spread over the plain arms, and at 24 sessions an arm a 2 to 3 pass gap per arm is a lead, not a result.
   The unit against plain: t7cl 14 against 15, the control 13 against 10, so the unit is still not a win.
+- 2026-12-06: t7fx, u900-t7cl again with only the `check/code-quality` syntax fix (e6f25899), so the check now
+  sends back a module that doesn't parse. Basic check, repeat 3 (`runs/2026-12-06-basic-check-t7fx`,
+  `out/bc-t7fx.sh`, local); the re-grade changed nothing. Passes of 24, t7fx against t7cl: plain on 5 (6), off 6
+  (9); with `check/spec-clauses` on 7 (8), off 7 (6). 25 of 96 against 29, which is inside the run-to-run spread
+  at this n. The fix fired: 49 syntax nudges in 21 sessions, mostly runlength, initials and temperature. None of
+  the 21 ended with a module that parses, and unparsable final modules went from 15 to 19. After a nudge the
+  first move was bash 31 times, read 10, a bare reply 8, never an edit; over the rest of those sessions it made
+  490 bash calls, 95 reads, 8 edits and 2 writes. So naming the broken line does not make the student edit it.
+  initials, runlength and temperature stayed at 0 of 12 in every arm. The errors are mostly quoting: 13 of the
+  nudges were `missing closing quote`, and the broken lines show a quote inside a string
+  (`ValueError("Expected \'C\' or \'F\')`), an opened string left on its own line (`result ="`) and a call
+  written as `reading.split"",`. This supports the quotes theory (how quotes inside written code are escaped in
+  the training rows) but does not settle it; counting the escaped-quote shapes in the rows will.
  screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
