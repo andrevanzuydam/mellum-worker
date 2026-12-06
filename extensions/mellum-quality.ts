@@ -47,7 +47,9 @@ export interface Config {
 
 const DEFAULTS: Config = { max: 2, select: "F,E9" };
 
-const LINE = /^(.+?):(\d+):(\d+):\s+([A-Z]+\d+)\s+(.+)$/;
+// A rule code (`F811 message`), or a syntax error, which ruff names instead (`invalid-syntax: message`, older
+// `SyntaxError: message`); missing the named form let a module that doesn't parse finish unchecked.
+const LINE = /^(.+?):(\d+):(\d+):\s+([A-Z]+\d+|[a-z]+(?:-[a-z]+)+:|SyntaxError:)\s+(.+)$/;
 
 /** Parse ruff's `--output-format=concise` lines (`path:line:col: CODE message`); other lines are ignored. */
 export function parseRuff(output: string): Violation[] {
@@ -59,7 +61,7 @@ export function parseRuff(output: string): Violation[] {
 			file: match[1],
 			line: Number(match[2]),
 			col: Number(match[3]),
-			code: match[4],
+			code: match[4].replace(/:$/, ""),
 			message: match[5],
 		});
 	}
@@ -131,24 +133,28 @@ export function resolveConfig(env: string | undefined): Config {
 	return { ...DEFAULTS };
 }
 
-/** The shipped runner: `uvx ruff check` over the workspace, real-error rules only. */
+/** ruff is pinned, so its concise output format (which `parseRuff` reads) can't change between runs. */
+export const RUFF = "0.17.6";
+
+/** The `uvx` arguments for the shipped runner: real-error rules only, tests and grader tests left out. */
+export function ruffArgs(select: string): string[] {
+	return [
+		`ruff@${RUFF}`,
+		"check",
+		"--select",
+		select,
+		"--exclude",
+		"tests",
+		"--exclude",
+		"grader_tests",
+		"--output-format=concise",
+		".",
+	];
+}
+
+/** The shipped runner: `uvx ruff check` over the workspace. */
 export const defaultRuffRunner: RuffRunner = (cwd, select) => {
-	const result = spawnSync(
-		"uvx",
-		[
-			"ruff",
-			"check",
-			"--select",
-			select,
-			"--exclude",
-			"tests",
-			"--exclude",
-			"grader_tests",
-			"--output-format=concise",
-			".",
-		],
-		{ cwd, encoding: "utf8" },
-	);
+	const result = spawnSync("uvx", ruffArgs(select), { cwd, encoding: "utf8" });
 	if (result.error || result.status === null) return null; // could not run ruff
 	return (result.stdout || "") + (result.stderr || "");
 };

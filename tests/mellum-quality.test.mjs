@@ -4,6 +4,7 @@ import test from "node:test";
 import {
 	createQualityCheck,
 	parseRuff,
+	ruffArgs,
 	qualityMessage,
 	resolveConfig,
 } from "../extensions/mellum-quality.ts";
@@ -23,6 +24,23 @@ test("parseRuff reads concise lines into violations and ignores the summary", ()
 		message: "Redefinition of unused `grade` from line 212",
 	});
 	assert.equal(violations[1].code, "F821");
+});
+
+test("parseRuff reads a syntax error, which ruff prints with a name instead of a rule code", () => {
+	const syntax = "initials.py:7:23: invalid-syntax: missing closing quote in string literal";
+	const older = "temperature.py:24:31: SyntaxError: Expected ':', found newline";
+	const violations = parseRuff(`${syntax}\n${older}\nFound 2 errors.\n`);
+	assert.equal(violations.length, 2);
+	assert.deepEqual(violations[0], {
+		file: "initials.py",
+		line: 7,
+		col: 23,
+		code: "invalid-syntax",
+		message: "missing closing quote in string literal",
+	});
+	assert.equal(violations[1].code, "SyntaxError");
+	const check = createQualityCheck(2, () => `${syntax}\nFound 1 error.\n`, "/w");
+	assert.match(check().entries[0].content, /initials\.py:7:23 invalid-syntax/);
 });
 
 test("parseRuff returns nothing for clean output", () => {
@@ -86,4 +104,10 @@ test("the default export settles quietly when the worker's code is clean", async
 	const handlers = {};
 	install({ on: (name, fn) => { handlers[name] = fn; } }, { run: () => "", cwd: "/ws" });
 	assert.equal(handlers.agent_before_settle({ context: { canContinue: false } }), undefined);
+});
+
+test("the shipped runner pins ruff, so the output format the parser reads can't change under it", () => {
+	const args = ruffArgs("F,E9");
+	assert.match(args[0], /^ruff@\d+\.\d+\.\d+$/);
+	assert.ok(args.includes("--output-format=concise"));
 });
