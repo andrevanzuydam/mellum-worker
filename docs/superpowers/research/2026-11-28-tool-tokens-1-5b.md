@@ -197,6 +197,23 @@ expected) before the fix.
   next step: rewrite the teacher's double-quoted strings to single quotes and see whether the probe moves.
   Correction (2026-12-06, same day): not every broken module breaks on a string. Read line by line, 24 of the 34
   do (t7cl 9 of 15, t7fx 15 of 19); the other 10 break on a bracket, a leaked tool marker or a stray `...`.
+- 2026-12-06: the zero tasks, now the priority. Every initials, runlength and temperature session in t7cl, t7ct
+  and t7fx (108, 36 a task), sorted by where it broke: a string that doesn't parse 34, wrong output 28, a crash or
+  wrong API 19, no module 16, stub left 6, other syntax 4, a hang 1. So strings are a third, not most.
+  - **initials:** wrong output 18 (`'A..L.'`, `'J.P.'` for `'J.L.P.'`, `'Ada.Lovelace'`), string syntax 14.
+  - **runlength:** string syntax 12 (`return"` for an empty string), wrong output 10 (`'x12y11'` from decode,
+    a generator returned), no module 6, stub left 5.
+  - **temperature:** a crash 16 (`float('21.5C')`, a valid reading rejected), string syntax 8, no module 8.
+  - **Without the harness:** the base distill asked for each module in one reply (write probe, 8 a task) passed
+    initials 1 of 16, runlength 0 of 16, temperature 0 of 16, against clamp 12 and unique 11. All three parse or
+    build text with more than one rule, and the student has not been given enough of that code to copy.
+  - **Repair:** when a check sends the student back (syntax, clauses) it runs bash and rarely edits, so a fault
+    it is shown stays. This holds across every send-back measured so far.
+  Levers, in order: (1) u900-t7sq, the single-quote rows, for the 34 string faults (running); (2) a teacher batch
+  of new text-processing training tasks (parse a reading, format parts with separators, encode and decode), held
+  out from the basic check, for the wrong-output and crash share; (3) take-over at the send-back: the student runs
+  until a check sends it back and Mellum answers in the same session, so the rows show repairing the student's own
+  fault. Each is a theory until its round is screened.
  screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
