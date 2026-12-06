@@ -28,6 +28,6 @@ Built 2026-12-06 with:
 - **Caution:** 882 of the 1,611 rows (802 train, 80 valid) come from the 22 runs that failed complexity, so most
   of this set teaches correct text code that is longer and more nested than the quality bar allows. The basic
   check grades the hidden tests only, so this does not lower its score, but a round trained on it may write more
-  complex code. Whether to train on all of it or on the 14 strict runs is open.
+  complex code. Andre chose on 2026-12-06 to train on all 36 runs, so the next round uses the whole set.
 - **Also found:** one of the suite's own references, `parse_ini`, scores 15 on complexity. The references are only
   used to prove each grader, so no run is affected.

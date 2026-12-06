@@ -5,7 +5,7 @@ the same rows as the source set):
 
     uv run python r1d/single_quotes.py r1d/data_clauses_b1 r1d/data_clauses_b1_sq
 
-- **Why:** the 1.5B breaks the strings it writes through a JSON tool call. Every unparsable module in the t7cl and
+- **Why:** the 1.5B breaks the strings it writes through a JSON tool call. 24 of the 34 unparsable modules in the t7cl and
   t7fx basic checks broke on a string: an empty string collapsed to one quote, a docstring that runs away, a
   message holding double quotes left unescaped in a double-quoted string. The quote probe on u900-t7cl wrote an
   empty `''` 20/20 but a message holding `"C"` 5/20, and a prompt line asking for single quotes made it worse.
