@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_tags.py::test_tags_in_order",
+  "grader_tests/test_tags.py::test_not_tags",
+  "grader_tests/test_tags.py::test_ends_at_other_characters"
+]

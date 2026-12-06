@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_ranges.py::test_parse",
+  "grader_tests/test_ranges.py::test_parse_bad",
+  "grader_tests/test_ranges.py::test_format"
+]

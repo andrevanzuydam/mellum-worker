@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_ordinals.py::test_suffixes",
+  "grader_tests/test_ordinals.py::test_negative_raises",
+  "grader_tests/test_ordinals.py::test_list"
+]

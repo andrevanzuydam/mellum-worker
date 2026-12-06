@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_template.py::test_placeholders",
+  "grader_tests/test_template.py::test_doubled_braces_and_plain",
+  "grader_tests/test_template.py::test_missing_name_raises"
+]

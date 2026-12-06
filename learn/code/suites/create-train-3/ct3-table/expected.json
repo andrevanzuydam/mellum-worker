@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_table.py::test_layout",
+  "grader_tests/test_table.py::test_header_only",
+  "grader_tests/test_table.py::test_lines_are_equal_width"
+]

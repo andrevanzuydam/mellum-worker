@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_clock.py::test_to_seconds",
+  "grader_tests/test_clock.py::test_format",
+  "grader_tests/test_clock.py::test_bad_raise"
+]

@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_words.py::test_camel_and_capitals",
+  "grader_tests/test_words.py::test_separators",
+  "grader_tests/test_words.py::test_empty"
+]

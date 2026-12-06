@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_escapes.py::test_escape",
+  "grader_tests/test_escapes.py::test_unescape_leaves_others",
+  "grader_tests/test_escapes.py::test_round_trip"
+]

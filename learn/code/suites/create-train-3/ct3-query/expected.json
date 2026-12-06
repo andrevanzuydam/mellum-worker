@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_query.py::test_repeats_and_spaces",
+  "grader_tests/test_query.py::test_percent_and_bare_keys",
+  "grader_tests/test_query.py::test_empty"
+]

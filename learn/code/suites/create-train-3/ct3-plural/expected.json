@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_plural.py::test_regular",
+  "grader_tests/test_plural.py::test_es_and_ies",
+  "grader_tests/test_plural.py::test_negative_raises"
+]

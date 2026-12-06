@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_versions.py::test_parse_forms",
+  "grader_tests/test_versions.py::test_bad_versions_raise",
+  "grader_tests/test_versions.py::test_compare"
+]

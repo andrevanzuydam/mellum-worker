@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_money.py::test_format",
+  "grader_tests/test_money.py::test_parse_round_trip",
+  "grader_tests/test_money.py::test_bad_text_raises"
+]

@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_sentences.py::test_example",
+  "grader_tests/test_sentences.py::test_keeps_other_case_and_commas",
+  "grader_tests/test_sentences.py::test_empty_and_spaces"
+]

@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_ini.py::test_sections_and_values",
+  "grader_tests/test_ini.py::test_empty",
+  "grader_tests/test_ini.py::test_bad_raise"
+]

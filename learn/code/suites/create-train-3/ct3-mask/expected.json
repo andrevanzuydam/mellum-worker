@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_mask.py::test_masks_all_but_last_four",
+  "grader_tests/test_mask.py::test_short_stays",
+  "grader_tests/test_mask.py::test_bad_character_raises"
+]

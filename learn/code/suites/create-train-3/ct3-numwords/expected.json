@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_numwords.py::test_small",
+  "grader_tests/test_numwords.py::test_hundreds",
+  "grader_tests/test_numwords.py::test_range"
+]

@@ -1,0 +1,5 @@
+[
+  "grader_tests/test_fields.py::test_plain_values_stay",
+  "grader_tests/test_fields.py::test_quoted_values",
+  "grader_tests/test_fields.py::test_join"
+]
