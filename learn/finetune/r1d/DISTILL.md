@@ -51,6 +51,7 @@ The AgentClinic family (`easy`, `medium`, `hard`, and Satyrn's `agentclinic-*`),
 |---|---|---|
 | `data_ct3_b1` | current | create-train-3 teacher runs (text processing) with `tool/scaffold` and `check/spec-clauses`, both modes: 1,326 train, 285 valid; 882 rows from runs that passed the tests and failed complexity; see its SOURCE.md |
 | `data_ct3_b1_sq` | current | `data_ct3_b1` with the Python strings in single quotes, 1,215 of 1,611 rows rewritten; next round (u900-t8, from t7sq, not yet run): t7sq lost to t7cl 19 of 96 against 29 but broke fewer strings, 7 against 11; see its SOURCE.md |
+| `data_ocr_b1` | current | nvidia/OpenCodeReasoning (CC-BY-4.0) via satyrn-models: 7,405 programming problems with a reasoning trace and a Python answer, no tools; 14,026 train rows, 60.9M tokens, both modes; not yet trained on; see its SOURCE.md |
 | `data_create_b1` | current | create-train teacher runs, both modes: 1,122 train, 108 valid; 47 steps write a new module; see its SOURCE.md |
 | `data_create_b2` | current | create-train and create-train-2 teacher runs with `tool/scaffold` on, both modes: 2,618 train, 304 valid; first call scaffold in 64 of 1,309 steps, write in 75; see its SOURCE.md |
 | `data_takeover_b1` | current | the teacher's steps after each take-over, from the 9 runs that passed tests **and** quality, both modes: 356 train, 0 valid (9 runs, below the every-10th split); see its SOURCE.md |

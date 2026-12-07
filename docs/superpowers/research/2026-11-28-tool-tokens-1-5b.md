@@ -255,6 +255,11 @@ expected) before the fix.
     tests. It also demands the tests fail on the previous Python version, which ties it to new features.
   - **`eval/agent_tasks.jsonl`:** AgentEval, 14 tasks. Never train on it.
   None of the four sets has been converted to our format or trained on, so each is a theory until a round runs.
+- 2026-12-07: built `data_ocr_b1` from OpenCodeReasoning (Andre chose it first): all 7,405 problems kept, 14,026
+  train rows and 60.9M tokens over both modes, about seven times every set we have trained the 1.5B on in one
+  round. `r1d/opencode_export.py` renders the rows through `build_sft.examples`, so the format matches our own
+  runs; the two projects differ only in when they render, satyrn at training time for Mellum, us up front for the
+  distill. Not yet trained on.
  screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
