@@ -260,6 +260,17 @@ expected) before the fix.
   round. `r1d/opencode_export.py` renders the rows through `build_sft.examples`, so the format matches our own
   runs; the two projects differ only in when they render, satyrn at training time for Mellum, us up front for the
   distill. Not yet trained on.
+- 2026-12-07: **parked** at Andre's request. Training is paused and nothing runs. Where it stands:
+  - **Best so far:** u900-t7cl, 29 of 96 on the basic check. u900-t7sq broke fewer strings (7 of 89 final modules
+    against 11 of 93) but scored 19. Initials, runlength and temperature are still 0 on every round.
+  - **Ready to run:** `learn/finetune/out/r1d-u900-t8.sh` (local): u900-t8 from t7sq on all of `data_ct3_b1_sq` +
+    300 rows of `data_create_b2_sq`, then the quote probe and the basic check. Syntax-checked, never started.
+  - **Ready to cut:** `data_ocr_b1`, 60.9M tokens of reasoning and Python answers, for the logic the zero tasks
+    lack. Not in t8. A round would take `--data r1d/data_ocr_b1@N`.
+  - **Also read:** satyrn's Pi agentic sessions (5.9M tokens, Python 3.14/3.15 features against our 3.13 check)
+    and its task generator, the route to bigger agentic sets.
+  - **Open:** run t8 as it is, or add an OpenCodeReasoning cut to it; whether reasoning rows with no tool calls
+    help a tool-calling worker is a theory until a round is screened.
  screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
