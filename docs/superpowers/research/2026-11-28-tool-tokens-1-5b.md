@@ -234,8 +234,11 @@ expected) before the fix.
   temperature stay 0 of 12 each. Of those 36 sessions, 9 end on a module that doesn't parse (6 of them a broken
   string), 4 have no module, and 23 run and give the wrong answer: a Celsius reading converted anyway, an
   initials list built with `capitalize('.')`, a `decode` left as the stub. So the probe's quote gain did not carry
-  into the sessions, and the zero tasks now fail on logic more than on strings. The single-quote sets are dropped:
-  the next round trains on `data_ct3_b1`, not `data_ct3_b1_sq`.
+  into the score, and the zero tasks now fail on logic more than on strings. The strings themselves did improve:
+  counting the module each session ended with, t7sq broke a string in 7 of 89 (t7cl 11 of 93), 6 of them on the
+  zero tasks (t7cl 9). A lead at repeat 3. Andre chose to keep that gain, so u900-t8 resumes from t7sq on all of
+  `data_ct3_b1_sq` + 300 rows of `data_create_b2_sq` as replay for the tasks t7sq lost (prepared, not yet run;
+  training paused 2026-12-07).
  screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call

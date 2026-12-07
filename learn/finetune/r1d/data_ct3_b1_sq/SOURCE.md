@@ -13,4 +13,4 @@ the same rows as the source set):
 - **When to use it:** only if u900-t7sq, trained on the single-quote copies of the earlier sets, beats u900-t7cl on
   the quote probe and the basic check. Otherwise the next round trains on `data_ct3_b1`.
 
-Not used: u900-t7sq, trained on the single-quote copies of t7cl's sets, scored 19 of 96 on the basic check against t7cl's 29 (2026-12-06), so the next round trains on `data_ct3_b1`.
+Chosen for the next round (2026-12-07). u900-t7sq, trained on the single-quote copies of t7cl's sets, scored 19 of 96 on the basic check against t7cl's 29, but it broke 7 strings in 89 final modules against t7cl's 11. Andre chose to keep that gain, so u900-t8 resumes from t7sq on all of this set + 300 rows of `data_create_b2_sq` (`out/r1d-u900-t8.sh`, local, not yet run).
