@@ -239,6 +239,22 @@ expected) before the fix.
   zero tasks (t7cl 9). A lead at repeat 3. Andre chose to keep that gain, so u900-t8 resumes from t7sq on all of
   `data_ct3_b1_sq` + 300 rows of `data_create_b2_sq` as replay for the tasks t7sq lost (prepared, not yet run;
   training paused 2026-12-07).
+- 2026-12-07: the satyrn-models data sets, read for bigger training sets (Andre: we need bigger sets). Copies in
+  `~/datasets/satyrn*` (outside the repo, hashes match the large-file pointers). What each could give the 1.5B:
+  - **`python3.14/3.15 sft-agentic.jsonl`:** 1,569 Pi sessions, about 5.9M tokens (4.0M learnt). A task is written
+    by deepseek-v4-flash and solved in Pi by deepseek-v4-pro, then kept only if its tests pass; median 11 turns,
+    at most 16k tokens and 20 calls. Read, bash, edit and write on one module with tests: the shape of the basic
+    check, at about four times the tokens of `data_ct3_b1`. Every task is about a new Python 3.14 or 3.15
+    feature, and the basic check runs 3.13: 80 of the final modules don't parse on 3.13, and the rest may call
+    library functions 3.13 lacks.
+  - **`opencode-reasoning`:** 8,000 competitive programming problems with reasoning and a Python answer, about 70M
+    tokens. No tool calls. It is the one source big enough to teach logic, and the zero tasks now fail on logic.
+  - **`mlflow_pr_sft` (Michał's 3M set):** 97 long Pi sessions on real MLflow pull requests, a median of 70
+    turns and about 35k tokens a row, mostly exploring (2,133 bash, 1,282 reads, 274 edits, 2 writes).
+  - **The generator (`corpus_builder/.../agentic_sft.py`):** ideas into tasks, solved in Pi, kept on passing
+    tests. It also demands the tests fail on the previous Python version, which ties it to new features.
+  - **`eval/agent_tasks.jsonl`:** AgentEval, 14 tasks. Never train on it.
+  None of the four sets has been converted to our format or trained on, so each is a theory until a round runs.
  screen (48e75d3e) on u900-t5, the bc-t5 remedies plus the unit, repeat 3,
   runs in `runs/2026-12-04-basic-check-unchanged-read`. Passed: thinking on 5/24 (t5 without it: 2/24), thinking
   off 0/24 (was 4/24). The unit fired 2,524 times with thinking off and did not break the loop: the next call
