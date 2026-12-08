@@ -654,3 +654,16 @@ expected) before the fix.
 - Plain prompts change noticeably: freezing the old rows was not enough to protect the rest of the model.
 - The supervised data is Mellum's thinking style; a 1.5B model may copy the format without the judgement.
 - Mellum's traces run to 41,000 tokens; a 1.5B model may handle the context poorly whatever it learns.
+
+## 2026-12-08 - u900-t8 started with an OpenCodeReasoning cut
+
+Andre chose to add the OpenCodeReasoning cut to t8 rather than run t8 as prepared.
+
+- **Data** - all of `data_ct3_b1_sq` (1,326 rows), 300 of `data_create_b2_sq` and 2,000 of `data_ocr_b1`: 3,626 rows,
+  17.0M tokens. The 2,000 OCR rows carry about 8.7M tokens, as much again as the agentic rows, so neither half drowns the other.
+- **Eval** - a new `--eval-skip` flag (test first, red then green) keeps the 784 OCR valid rows out of the 40-row eval sample.
+  Without it most of the sample would be OCR rows with no tool calls, so val loss and the marker check would stop comparing with t7sq.
+- **Cost** - at t7sq's 38,500 tokens a minute the training takes about 7.5 hours, then the quote probe and the basic check.
+- **What it can't tell us** - if the zero tasks move, we won't know whether the ct3 rows or the reasoning rows moved them.
+  Andre accepted that to test the bigger-data direction sooner. This is a theory until the basic check runs: more solved
+  problems with full reasoning may fix the wrong-logic failures (23 of 36 on the zero tasks in t7sq).
