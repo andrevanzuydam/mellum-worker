@@ -84,6 +84,12 @@ def split_source(spec):
     return path, int(n) if n else 0
 
 
+def eval_paths(specs, skip):
+    """The sets whose valid rows feed the eval sample: every --data set except those named in --eval-skip."""
+    gone = {x.rstrip("/") for x in skip}
+    return [path for path, _ in map(split_source, specs) if path.rstrip("/") not in gone]
+
+
 def first_call(completion):
     """The name of the first tool the completion calls, or None when it only writes text."""
     _, sep, rest = completion.partition("<｜tool▁sep｜>")
@@ -152,6 +158,8 @@ def main():
     ap.add_argument("--repeat-match-times", type=int, default=1, help="how many times in all each matching row appears")
     ap.add_argument("--modes", default="", help="comma list of thinking modes to keep, e.g. on (empty: all)")
     ap.add_argument("--repeat-times", type=int, default=1, help="how many times in all each such training row appears")
+    ap.add_argument("--eval-skip", action="append", default=[],
+                    help="a --data set whose valid rows stay out of the eval sample (keeps val loss comparable)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--decision-weight", type=float, default=0.0,
                     help="extra weight on each tool-name token (the token after the tool separator); 0: plain mean")
@@ -212,6 +220,7 @@ def main():
     for spec in a.data:
         path, n = split_source(spec)
         train += pick_examples(read_pairs(path, "train"), a.seed, 0, n)
+    for path in eval_paths(a.data, a.eval_skip):
         valid += read_pairs(path, "valid")
     modes = {x for x in a.modes.split(",") if x}
     train, valid = keep_modes(train, modes), keep_modes(valid, modes)

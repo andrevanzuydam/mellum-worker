@@ -135,3 +135,11 @@ def test_cache_limit_caps_mlx_buffer_cache_and_zero_leaves_the_default():
         assert mx.set_cache_limit(before) == before, "0 leaves MLX's own limit alone"
     finally:
         mx.set_cache_limit(before)
+
+
+def test_eval_skip_leaves_a_sets_valid_rows_out_of_the_eval_sample():
+    from train_sft import eval_paths
+    specs = ["r1d/data_ct3_b1_sq", "r1d/data_ocr_b1@2000"]
+    assert eval_paths(specs, []) == ["r1d/data_ct3_b1_sq", "r1d/data_ocr_b1"]
+    assert eval_paths(specs, ["r1d/data_ocr_b1"]) == ["r1d/data_ct3_b1_sq"]
+    assert eval_paths(specs, ["r1d/data_ocr_b1/"]) == ["r1d/data_ct3_b1_sq"]
