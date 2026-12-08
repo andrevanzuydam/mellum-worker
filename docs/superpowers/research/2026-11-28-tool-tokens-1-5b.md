@@ -667,3 +667,16 @@ Andre chose to add the OpenCodeReasoning cut to t8 rather than run t8 as prepare
 - **What it can't tell us** - if the zero tasks move, we won't know whether the ct3 rows or the reasoning rows moved them.
   Andre accepted that to test the bigger-data direction sooner. This is a theory until the basic check runs: more solved
   problems with full reasoning may fix the wrong-logic failures (23 of 36 on the zero tasks in t7sq).
+
+## 2026-12-08 - testing t8 on what it trained on
+
+Andre asked to test t8 against its training material as well as the basic check. Two checks, queued behind the basic
+check (`learn/finetune/out/trained-t8.sh`, local), each run on t8 and then on t7sq as the before:
+
+- **Held-out OpenCodeReasoning** - `r1d/ocr_eval.py` sends 100 problems from `data_ocr_b1`'s valid split (never
+  trained on) exactly as rendered for training, runs the answer's last Python block on the statement's samples and
+  counts a problem solved when every output matches. Only problems the teacher's own answer solves are used, and none
+  that accept any valid answer: 267 of 392 qualify (the teacher fails its samples on 33, 75 accept any answer, 17 have
+  no samples). Thinking on and off, temperature 0.6.
+- **create-train-3** - the ct3 rows' own suite, 20 tasks, repeat 1, with `check/spec-clauses` as the teacher ran it.
+  The teacher passed the hidden tests on 36 of 60 runs.
