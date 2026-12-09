@@ -680,3 +680,21 @@ check (`learn/finetune/out/trained-t8.sh`, local), each run on t8 and then on t7
   no samples). Thinking on and off, temperature 0.6.
 - **create-train-3** - the ct3 rows' own suite, 20 tasks, repeat 1, with `check/spec-clauses` as the teacher ran it.
   The teacher passed the hidden tests on 36 of 60 runs.
+
+## 2026-12-09 - t8 results: the reasoning rows took, the agentic rows did not
+
+- **Basic check** - 18 of 96 (plain on 3, off 7; with the unit on 4, off 4) against t7sq 19 and t7cl 29. By task:
+  chunk 9, clamp 4, median 4, unique 1, and initials, runlength, temperature and roman 0. The zero tasks stay at 0.
+- **Quote probe** - nested quote 11/20 (t7sq 18), docstring 4/20 (t7sq 11): part of t7sq's string gain is gone.
+- **Held-out OpenCodeReasoning, 100 problems** - thinking on: t8 solved 18 against t7sq's 5 (with code 58 against 16;
+  42 and 35 hit the 16k cap). Thinking off: t8 10 against t7sq's 0 - t7sq ran to the 4,096-token cap on 99 of 100
+  without code, so part of the off gain is t8 learning to answer at all in that mode.
+- **create-train-3, repeat 1** - 0 of 20 hidden tests for both models in both modes, though t8 trained on all 36
+  passing teacher runs of these tasks (the teacher passed 36 of 60). Final modules, t8 on/off: does not parse 6/12,
+  stub left 5/0, no module 2/0, parses but wrong 7/8; t7sq on/off: 7/12, 1/0, 5/0, 7/8. Two collection errors per arm
+  are import errors from a module that does not parse, so the grading path works, as it did for the teacher.
+
+Measured: 2,000 reasoning rows moved one-shot problem solving on held-out problems of the same kind, 5 to 18 of 100.
+The same run's 1,326 ct3 rows did not move the ct3 tasks themselves, and 12 of 20 thinking-off modules do not parse.
+Theory, untested: the agentic gap is not missing knowledge of the tasks but carrying a solution through tool calls
+intact - the string escaping inside a write call - which the one-shot rows never exercise.
