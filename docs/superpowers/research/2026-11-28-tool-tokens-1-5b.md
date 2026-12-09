@@ -698,3 +698,12 @@ Measured: 2,000 reasoning rows moved one-shot problem solving on held-out proble
 The same run's 1,326 ct3 rows did not move the ct3 tasks themselves, and 12 of 20 thinking-off modules do not parse.
 Theory, untested: the agentic gap is not missing knowledge of the tasks but carrying a solution through tool calls
 intact - the string escaping inside a write call - which the one-shot rows never exercise.
+
+## 2026-12-09 - u900-t9: more reasoning rows
+
+Andre chose more reasoning rows over the strings in write calls. t9 resumes from t8 on 4,000 OpenCodeReasoning rows
+t8 never saw (`data_ocr_b1@2000:4000`, a new `dir@S:N` source form that skips the rows an earlier run with the same
+seed took) and 300 rows each of `data_clauses_b1_sq` and `data_create_b2_sq` as tool-call replay: 4,600 rows,
+19.8M tokens, 1,150 updates. Then the quote probe, the basic check, the held-out OCR check (same 100 problems) and
+create-train-3, all against t8. The question: does twice the reasoning data move held-out problems past 18 of 100,
+and does any of it reach the basic check's zero tasks.
