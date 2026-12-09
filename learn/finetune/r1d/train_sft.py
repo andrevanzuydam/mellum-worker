@@ -84,10 +84,20 @@ def split_source(spec):
     return path, int(n) if n else 0
 
 
+def split_range(spec):
+    """"dir@S:N" -> (dir, S, N): skip the S rows an earlier run with the same seed took, then take N;
+    "dir@N" -> (dir, 0, N); a bare "dir" -> (dir, 0, 0), all."""
+    path, _, rest = spec.partition("@")
+    if ":" in rest:
+        start, _, n = rest.partition(":")
+        return path, int(start), int(n)
+    return path, 0, int(rest) if rest else 0
+
+
 def eval_paths(specs, skip):
     """The sets whose valid rows feed the eval sample: every --data set except those named in --eval-skip."""
     gone = {x.rstrip("/") for x in skip}
-    return [path for path, _ in map(split_source, specs) if path.rstrip("/") not in gone]
+    return [path for path, _, _ in map(split_range, specs) if path.rstrip("/") not in gone]
 
 
 def first_call(completion):
@@ -218,8 +228,8 @@ def main():
 
     train, valid = [], []
     for spec in a.data:
-        path, n = split_source(spec)
-        train += pick_examples(read_pairs(path, "train"), a.seed, 0, n)
+        path, start, n = split_range(spec)
+        train += pick_examples(read_pairs(path, "train"), a.seed, start, n)
     for path in eval_paths(a.data, a.eval_skip):
         valid += read_pairs(path, "valid")
     modes = {x for x in a.modes.split(",") if x}

@@ -143,3 +143,14 @@ def test_eval_skip_leaves_a_sets_valid_rows_out_of_the_eval_sample():
     assert eval_paths(specs, []) == ["r1d/data_ct3_b1_sq", "r1d/data_ocr_b1"]
     assert eval_paths(specs, ["r1d/data_ocr_b1"]) == ["r1d/data_ct3_b1_sq"]
     assert eval_paths(specs, ["r1d/data_ocr_b1/"]) == ["r1d/data_ct3_b1_sq"]
+
+
+def test_a_data_source_may_skip_the_rows_an_earlier_run_took():
+    from train_sft import pick_examples, split_range
+    assert split_range("r1d/data_ocr_b1@2000:4000") == ("r1d/data_ocr_b1", 2000, 4000)
+    assert split_range("r1d/data_ocr_b1@2000") == ("r1d/data_ocr_b1", 0, 2000)
+    assert split_range("r1d/data_ocr_b1") == ("r1d/data_ocr_b1", 0, 0)
+    rows = list(range(100))
+    seen = pick_examples(rows, 0, 0, 20)
+    fresh = pick_examples(rows, 0, 20, 30)
+    assert not set(seen) & set(fresh) and len(fresh) == 30
