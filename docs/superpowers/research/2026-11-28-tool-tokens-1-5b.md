@@ -727,3 +727,25 @@ Measured: 4,000 more reasoning rows on top of t8 moved nothing - every check is 
 the docstring probe dropped to 0. The one-shot gain from t7sq to t8 (5 to 18) did not repeat at twice the data.
 Theory, untested: t8 took what this data teaches at this size, and the next gain sits in the tool-call path (strings
 inside write calls), not in more reasoning rows.
+
+## 2026-12-10 - t9 pathology census: files that do not parse lead
+
+Andre asked for the biggest pathology before the next run. Every t9 session (96 basic check + 40 create-train-3 = 136,
+19 passed) was classified from its run record, trace and final workspace (scripts in the session scratchpad).
+
+- **A file that does not parse - 65 of 117 failed sessions (56%).** 42 sessions break their own test file, 33 the
+  module. By kind, over 75 broken files: broken string 31 (test 18, module 13), other syntax 20 (often a literal
+  `\n` written into the file), JSON brace leaked into code 9 (`return x}`), indentation 6, brackets 5, tool-call
+  tokens written into the file 4. All of these are text carried through a write or edit call's JSON string.
+- **The loop it causes.** 47 failed sessions end on a pytest collection error, 39 of them a SyntaxError, and never see
+  a failing assertion. Failed sessions make a median of 111 tool calls and 4 edits, and repeat one exact call a
+  median of 29 times (`pytest -v` in 38 sessions). After a red pytest the next call is a read 1,239 times, a different
+  bash 649, the same pytest 626, and an edit 81.
+- **Parses but wrong logic** - 56 sessions by the module alone; once a broken test file is counted, about 52 remain.
+- **Stub left** 22, **no module written** 6, **own tests green while hidden red** 3.
+- **Teacher data:** the replay sets hold few rows after a red test - 80 of 3,762 (clauses), 60 of 2,618 (create),
+  88 of 1,326 (ct3) - and none that repair a file that does not parse.
+
+Measured: the biggest single pathology is a file broken in transit through the tool call, and it blinds the test
+loop. Theory, untested: rows that show the real parse error and the one-line repair would teach the recovery the
+data never shows, where earlier runs (quote rebalance, escape tokens, single quotes) only tried to prevent the break.
