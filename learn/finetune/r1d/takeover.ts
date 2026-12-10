@@ -12,8 +12,11 @@
  *   - repeated-failure: the same call failing a second time;
  *   - change-failed: an edit or write that fails (text that matches nothing, a change that changes nothing, a bad
  *     path, a call cut off at the output limit), so the teacher shows the recovery from the student's own miss;
- *   - no-change-yet: `looksBeforeChange` look calls in a row with no file written or edited yet.
- * A failing test run is normal work and is not a mistake.
+ *   - no-change-yet: `looksBeforeChange` look calls in a row with no file written or edited yet;
+ *   - broken-file: a tool result shows a Python file that does not parse (SyntaxError, IndentationError, ruff's
+ *     invalid-syntax), usually a string broken in transit through a write or edit call, so the teacher shows the repair.
+ * A failing test run is normal work and is not a mistake. `points` (TAKEOVER_POINTS, comma-separated) narrows the
+ * mistake points to the ones being collected; the rest pass as normal work.
  *
  *   TAKEOVER_TEACHER=lab/mellum TAKEOVER_LOG=<run>/takeover.jsonl pi ... -e learn/finetune/r1d/takeover.ts
  */
@@ -24,12 +27,22 @@ type Seen = { toolName: string; input: any; isError: boolean; text: string };
 const CHANGE_TOOLS = new Set(["write", "edit"]);
 const WRITES_A_FILE = /(^|[;&|]\s*|\s)(cat|tee|printf|echo)\b[^\n]*(>|\btee\b)|\bcat\s*>|>\s*\S+\.\w+/;
 
-export function createMistakeDetector({ looksBeforeChange = 8 }: { looksBeforeChange?: number } = {}) {
+const BROKEN_FILE = /^(?:E\s+)?(?:SyntaxError|IndentationError|TabError):|:\d+:\d+: invalid-syntax:/m;
+
+export function createMistakeDetector({ looksBeforeChange = 8, points }: { looksBeforeChange?: number;
+	points?: string[] } = {}) {
+	const wanted = (reason: string | null) => (reason && (!points || points.includes(reason)) ? reason : null);
+	const inner = rawDetector(looksBeforeChange);
+	return { see: (r: Seen) => wanted(inner.see(r)) };
+}
+
+function rawDetector(looksBeforeChange: number) {
 	let changed = false;
 	let looks = 0;
 	const failed = new Set<string>();
 	return {
 		see(r: Seen): string | null {
+			if (BROKEN_FILE.test(r.text)) return "broken-file";
 			const key = `${r.toolName} ${JSON.stringify(r.input ?? {})}`;
 			if (r.isError && failed.has(key)) return "repeated-failure";
 			if (r.isError) failed.add(key);
@@ -58,7 +71,8 @@ export default function install(pi: any) {
 	const teacher = process.env.TAKEOVER_TEACHER ?? "lab/mellum";
 	const log = process.env.TAKEOVER_LOG;
 	const looks = Number(process.env.TAKEOVER_LOOKS ?? 8);
-	const detector = createMistakeDetector({ looksBeforeChange: looks });
+	const points = process.env.TAKEOVER_POINTS?.split(",").map((p) => p.trim()).filter(Boolean);
+	const detector = createMistakeDetector({ looksBeforeChange: looks, points });
 	let results = 0;
 	let done = false;
 	pi.on("tool_result", async (event: any, ctx: any) => {

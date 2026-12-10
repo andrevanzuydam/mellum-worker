@@ -78,6 +78,39 @@ test("a change that fails is a mistake point the first time: no match, no change
 });
 
 
+test("a Python file that does not parse is a mistake point, from pytest, ruff or python", () => {
+	const texts = [
+		"ERROR collecting tests/test_initials.py\nE     assert initials('ada') == 'A.''\nE                                 ^\nE   SyntaxError: unterminated string literal (detected at line 4)\n1 error in 0.05s",
+		"initials.py:3:20: invalid-syntax: Expected ')', found newline",
+		'  File "/w/roman.py", line 7\n    else\n        ^\nIndentationError: expected an indented block after \'else\' statement on line 6',
+	];
+	for (const text of texts) {
+		const d = createMistakeDetector();
+		assert.equal(d.see(result("bash", { command: "uv run python -m pytest" }, { isError: true, text })), "broken-file", text);
+	}
+});
+
+test("a test that fails on an assertion is still normal work", () => {
+	const d = createMistakeDetector();
+	const text = "E   AssertionError: assert 'SyntaxError' == 'x'\nFAILED tests/test_a.py::test_a\n1 failed";
+	assert.equal(d.see(result("bash", { command: "uv run python -m pytest" }, { isError: true, text })), null);
+});
+
+test("points can be narrowed to the ones being collected", () => {
+	const d = createMistakeDetector({ points: ["broken-file"] });
+	assert.equal(d.see(result("read", { path: "app.py" }, { isError: true, text: "ENOENT: no such file" })), null);
+	for (let i = 0; i < 12; i++) assert.equal(d.see(result("bash", { command: "ls" })), null);
+	const text = "E   SyntaxError: unterminated string literal (detected at line 4)";
+	assert.equal(d.see(result("bash", { command: "pytest" }, { isError: true, text })), "broken-file");
+});
+
+test("a broken file seen on a repeated call is still a broken file", () => {
+	const d = createMistakeDetector({ points: ["broken-file"] });
+	const run = () => result("bash", { command: "pytest -v" }, { isError: true, text: "E   SyntaxError: invalid syntax" });
+	assert.equal(d.see(result("bash", { command: "pytest -v" }, { isError: true, text: "Command exited with code 4" })), null);
+	assert.equal(d.see(run()), "broken-file");
+});
+
 function fakePi() {
 	const handlers = {};
 	const pi = {
