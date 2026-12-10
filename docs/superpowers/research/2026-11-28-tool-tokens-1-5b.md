@@ -707,3 +707,23 @@ seed took) and 300 rows each of `data_clauses_b1_sq` and `data_create_b2_sq` as 
 19.8M tokens, 1,150 updates. Then the quote probe, the basic check, the held-out OCR check (same 100 problems) and
 create-train-3, all against t8. The question: does twice the reasoning data move held-out problems past 18 of 100,
 and does any of it reach the basic check's zero tasks.
+
+## 2026-12-10 - t9 results: twice the reasoning rows, no movement
+
+Training ran 22:20 on 2026-12-09, 1,150 updates, peak 35.7 GB. The val loss rose from 0.462 to about 0.51 by update
+250 and came back to 0.488 at the end; the 40 eval rows are tool-call replay rows only (the OCR set is skipped), so
+it does not compare with t8's 0.413. Marker 36 of 36.
+
+- **Quote probe** (20 each, t8 in brackets) - nested quotes 16 (11), docstrings 0 (4), empty strings 20 (20), empty
+  single quotes 20 (18), string literals 19 (19). Every docstring failure still closes the string early or invents
+  syntax (`def __doc__:`).
+- **Basic check** - 19 of 96 (t8 18). Plain on 5, plain off 5, clauses on 6, clauses off 3. By task: chunk 7,
+  clamp 8, median 3, roman 1; initials, runlength, temperature and unique 0.
+- **Held-out OCR, same 100 problems** - thinking on 19 (t8 18), 54 hit the 16k cap (t8 42); thinking off 8 (t8 10),
+  code on all 100.
+- **create-train-3** - 0 of 20 in both modes, as t8.
+
+Measured: 4,000 more reasoning rows on top of t8 moved nothing - every check is within a couple of runs of t8, and
+the docstring probe dropped to 0. The one-shot gain from t7sq to t8 (5 to 18) did not repeat at twice the data.
+Theory, untested: t8 took what this data teaches at this size, and the next gain sits in the tool-call path (strings
+inside write calls), not in more reasoning rows.
