@@ -1505,3 +1505,22 @@ def test_a_half_written_trace_line_does_not_break_the_report(tmp_path):
     (run_dir / "trace.jsonl").write_text(json.dumps(good) + "\n" + '{"type": "message_end", "message": {"cont')
     assert harness.report(run_dir)["requests"] == 1
     assert harness.surface_record(run_dir) == harness.request_surface([good])
+
+
+def test_a_workspace_inside_a_repo_cannot_reach_the_repo(tmp_path):
+    # A run dir under a git repo (runs/ in this repo) once let a session commit and
+    # push to the repo itself, and npm install into the repo's package.json.
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    (repo / "package.json").write_text("{}\n")
+    run_dir = harness.run_suite(
+        harness.load_suite(SUITES, "add"),
+        runs_dir=repo / "runs", profile=PROFILE,
+        pi_binary=str(FIX / "fake-pi-walkup.sh"),
+    )
+    workspace = run_dir / "workspace"
+    assert (workspace / "git-top.txt").read_text().strip() == "none"
+    prefix = Path((workspace / "npm-prefix.txt").read_text().strip()).resolve()
+    assert prefix != repo.resolve()
+    assert run_dir.resolve() in [prefix, *prefix.parents]

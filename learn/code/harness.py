@@ -670,6 +670,9 @@ def run_suite(
     run = new_run(runs_dir, suite.name)
     workspace = run / "workspace"
     workspace.mkdir()
+    # npm settles on the nearest folder with a node_modules, so this keeps an install
+    # in the run instead of a repo the run dir happens to sit in.
+    (run / "node_modules").mkdir()
     shutil.copytree(profile, run / "profile")
     recorder = run / "record-pi.mjs"
     shutil.copy2(RECORDER, recorder)
@@ -726,6 +729,9 @@ def run_suite(
         "MELLUM_TRACE_FILE": str(trace),
     }
     env.pop("VIRTUAL_ENV", None)   # else uv warns in the workspace venv
+    # Don't let git climb out of the run, or a session commits to (and pushes) the
+    # repo the run dir sits in.
+    env["GIT_CEILING_DIRECTORIES"] = os.pathsep.join(dict.fromkeys([str(run), str(run.resolve())]))
     for key in ARM_ENV_KEYS:
         env.pop(key, None)
     env.update(settings["env"])
