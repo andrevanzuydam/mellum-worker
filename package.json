@@ -23,8 +23,5 @@
     "skills": [
       "./skills"
     ]
-  },
-  "devDependencies": {
-    "initials": "^3.1.2"
   }
 }
