@@ -768,3 +768,23 @@ The take-over batch behind it (240 t9 sessions, 91 taken over, 33 passed) also s
 Measured: thinking off now breaks far fewer files and then loops on reads instead of finishing; thinking on is flat.
 Theory, untested: 210 of the 310 take-over rows teach a read as the step after a red pytest, so the student learned
 "read after red" without the edit that follows it; rows cut to the repairing edit, or a read-repeat cap, would test it.
+
+## 2026-12-16 - t10 read cap: half the reads, same loop
+
+Screened t10 thinking off on the basic check (plain and clauses, repeat 3) with `nudge/unchanged-read` on top of the
+basic-check set. A read of a whole file that hasn't changed since the last read returns a note instead of its text.
+Runs: `runs/2026-12-16-basic-check-t10-unchanged-read/`.
+
+| t10 thinking off | plain | plain + note | clauses | clauses + note |
+|---|---|---|---|---|
+| Passed | 0/24 | 0/24 | 0/24 | 1/24 |
+| Median calls | 312.5 | 227 | 268.5 | 210.5 |
+| Reads, all sessions | 6,214 | 3,486 | 6,002 | 3,505 |
+| Median reads of the most-read file | 227.5 | 146.5 | 192 | 141.5 |
+| Median edits | 18 | 15 | 14.5 | 16 |
+| Notes returned | - | 2,990 | - | 3,168 |
+| Call after a note: read / bash / edit+write | - | 1,949 / 772 / 254 | - | 2,254 / 597 / 300 |
+
+Measured: the note roughly halves the reads but the student reads again after two notes in three, and edits don't
+rise, so the loop survives - the same result as the t5 screen on 2026-12-04. Capping reads at the harness treats the
+symptom; the next step is the data, take-over rows cut so the step after a red test is the repairing edit.
