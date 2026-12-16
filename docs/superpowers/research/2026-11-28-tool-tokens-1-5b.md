@@ -749,3 +749,22 @@ Andre asked for the biggest pathology before the next run. Every t9 session (96 
 Measured: the biggest single pathology is a file broken in transit through the tool call, and it blinds the test
 loop. Theory, untested: rows that show the real parse error and the one-line repair would teach the recovery the
 data never shows, where earlier runs (quote rebalance, escape tokens, single quotes) only tried to prevent the break.
+
+## 2026-12-15 - t10: repair rows cut broken files and start a read loop
+
+t10 resumed from t9 on the 310 broken-file take-over rows (`data_takeover_broken_b1`), the 270 synthetic repairs
+(`data_synth_breaks_b1`), 600 tool-call replay rows and 500 fresh reasoning rows: 1,680 rows, 8.6M tokens, val 0.446.
+The take-over batch behind it (240 t9 sessions, 91 taken over, 33 passed) also showed a harness hole: a workspace under
+`runs/` let one session commit to and push this repo. Reverted (`e6007f76`), and the harness now fences git and npm.
+
+- **Quote probe** - docstrings 2/20 (t9 0), nested 19/20 (t9 16), empty, empty single and literals 20/20.
+- **Basic check 11/96 (t9 19).** Thinking on 11 (plain 7, clauses 4; t9 5 + 6), thinking off 0 (t9 5 + 3).
+- **Broken files, basic check** - sessions with any parse error: on 29 (t9 24), off 9 (t9 22); failed sessions ending
+  on one: on 4 (t9 6), off 5 (t9 14).
+- **The new failure, thinking off:** a median of 313 and 269 calls (t9 118 and 151), nearly all reads of the same
+  file - one clamp session read its test file 884 times in 948 calls. 24,436 of 29,387 off calls were reads.
+- **Held-out OCR** - on 18/100 (t9 19), off 7/100 (t9 8). **create-train-3** - 0/20 both modes.
+
+Measured: thinking off now breaks far fewer files and then loops on reads instead of finishing; thinking on is flat.
+Theory, untested: 210 of the 310 take-over rows teach a read as the step after a red pytest, so the student learned
+"read after red" without the edit that follows it; rows cut to the repairing edit, or a read-repeat cap, would test it.
