@@ -133,3 +133,40 @@ def test_the_basic_coding_check_is_never_trained_on():
     from build_sft import held_out
     assert held_out("bc-clamp") and held_out("bc-temperature")
     assert not held_out("e-word-freq-line-1")
+
+
+def _call(name, **args):
+    import json
+    return {"id": name, "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}
+
+
+def _turn(*calls):
+    return {"role": "assistant", "content": "", "tool_calls": list(calls)}
+
+
+def test_a_taught_read_of_a_file_already_in_the_context_is_cut_from_the_conversation():
+    from build_sft import drop_repeat_reads
+    msgs = [{"role": "user", "content": "go"},
+            _turn(_call("write", path="a.py", content="x = 1\n")), {"role": "tool", "content": "ok"},  # 1 student
+            _turn(_call("bash", command="pytest")), {"role": "tool", "content": "SyntaxError"},       # 3 teacher
+            _turn(_call("read", path="./a.py")), {"role": "tool", "content": "x = 1\n"},             # 5 repeat read
+            _turn(_call("edit", path="a.py", oldText="1", newText="2")), {"role": "tool", "content": "ok"},  # 7
+            _turn(_call("read", path="b.py")), {"role": "tool", "content": "y"},                     # 9 first read
+            {"role": "assistant", "content": "Done."}]                                              # 11
+    out, scored, failed, dropped = drop_repeat_reads(msgs, [3, 5, 7, 9, 11], {9})
+    assert dropped == 1
+    assert [m["role"] for m in out] == ["user", "assistant", "tool", "assistant", "tool", "assistant", "tool",
+                                        "assistant", "tool", "assistant"]
+    assert out[5]["tool_calls"][0]["function"]["name"] == "edit"
+    assert scored == [3, 5, 7, 9] and failed == {7}
+
+
+def test_a_read_mixed_with_another_call_or_made_by_the_student_stays():
+    from build_sft import drop_repeat_reads
+    msgs = [{"role": "user", "content": "go"},
+            _turn(_call("read", path="a.py")), {"role": "tool", "content": "x"},                     # 1 student
+            _turn(_call("read", path="a.py")), {"role": "tool", "content": "x"},                     # 3 student repeat
+            _turn(_call("read", path="a.py"), _call("bash", command="pytest")),                      # 5 mixed
+            {"role": "tool", "content": "x"}, {"role": "tool", "content": "red"}]
+    out, scored, failed, dropped = drop_repeat_reads(msgs, [5], set())
+    assert dropped == 0 and out == msgs and scored == [5]

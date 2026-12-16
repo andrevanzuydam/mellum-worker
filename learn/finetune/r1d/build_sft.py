@@ -145,6 +145,50 @@ def calls_with_no_arguments(msg):
     return False
 
 
+def _calls(msg):
+    """[(name, args)] for a step's tool calls; args is {} when its JSON does not parse."""
+    out = []
+    for call in msg.get("tool_calls") or []:
+        fn = call.get("function") or {}
+        try:
+            args = json.loads(fn.get("arguments") or "{}")
+        except json.JSONDecodeError:
+            args = {}
+        out.append((fn.get("name"), args if isinstance(args, dict) else {}))
+    return out
+
+
+def drop_repeat_reads(msgs, scored, failed):
+    """Cut each taught step that only reads files already in the context (written or read earlier), with its results.
+
+    The step after it then follows the result the read came after, so a red test leads straight to the edit (t10
+    learned "read after red" from these steps and loops on reads). Returns (msgs, scored, failed, dropped), with the
+    indices moved to the shorter conversation."""
+    import os
+    seen, cut, taught = set(), set(), set(scored)
+    for i, m in enumerate(msgs):
+        if m["role"] != "assistant":
+            continue
+        calls = _calls(m)
+        read = [os.path.normpath(str(a.get("path", ""))) for n, a in calls if n == "read"]
+        if i in taught and calls and len(read) == len(calls) and all(p in seen for p in read):
+            cut.add(i)
+            j = i + 1
+            while j < len(msgs) and msgs[j]["role"] == "tool":
+                cut.add(j)
+                j += 1
+        seen.update(os.path.normpath(str(a.get("path", ""))) for n, a in calls if n in ("read", "write"))
+    if not cut:
+        return msgs, list(scored), set(failed), 0
+    new = {}
+    for i in range(len(msgs)):
+        if i not in cut:
+            new[i] = len(new)
+    out = [m for i, m in enumerate(msgs) if i not in cut]
+    return (out, [new[i] for i in scored if i in new], {new[i] for i in failed if i in new},
+            sum(1 for i in cut if msgs[i]["role"] == "assistant"))
+
+
 def _bad_call(err):
     from pathology_pairs import shell_shape
     name, is_error, text = err
@@ -176,6 +220,9 @@ def main():
                     help="also teach successful steps from phases that failed their hidden tests (ADR 0010)")
     ap.add_argument("--teacher", help="take-over runs: teach only this model's steps after it took over from the student "
                                       "(learn/finetune/r1d/takeover.ts); runs it never took over are skipped")
+    ap.add_argument("--drop-repeat-reads", action="store_true",
+                    help="cut taught steps that only re-read files already in the context, so the step after a red "
+                         "test is the repair (drop_repeat_reads)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     out = Path(args.out)
@@ -243,6 +290,9 @@ def main():
                 no_args = {i for i in scored if i not in failed and calls_with_no_arguments(msgs[i])}
                 why["no-arguments-skipped"] += len(no_args)
                 failed |= no_args
+                if args.drop_repeat_reads:
+                    msgs, scored, failed, dropped = drop_repeat_reads(msgs, scored, failed)
+                    why["repeat-read-cut"] += dropped
                 for ex in examples(msgs, scored, seg["payload"].get("tools"), failed, fmt=fmt):
                     n = len(tok.encode(ex["prompt"] + ex["completion"], add_special_tokens=False).ids)
                     if n > args.budget:
