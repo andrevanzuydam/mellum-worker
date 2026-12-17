@@ -120,6 +120,9 @@ def live(payload, files, url, model, steps=8):
     msgs, calls = list(payload["messages"]), []
     body = {k: payload[k] for k in ("tools", "chat_template_kwargs") if k in payload}
     body.update(model=model, stream=False, max_tokens=8192, temperature=0.6, top_p=0.95, top_k=20)
+    if os.environ.get("REPLAY_THINKING") in ("on", "off"):
+        body["chat_template_kwargs"] = {**body.get("chat_template_kwargs", {}),
+                                        "enable_thinking": os.environ["REPLAY_THINKING"] == "on"}
     for _ in range(steps):
         req = urllib.request.Request(url, json.dumps({**body, "messages": msgs}).encode(),
                                      {"Content-Type": "application/json"})
@@ -148,7 +151,10 @@ def main():
     model = os.environ.get("REPLAY_MODEL", "qwen3.8-flash-next-iq3_xxs")
     limit = int(os.environ.get("REPLAY_LIMIT", "0")) or None
     rows = []
-    for trace in sorted(glob.glob(f"{root}/*/*/trace.jsonl"))[:None]:
+    only = os.environ.get("REPLAY_ONLY", "")
+    for trace in sorted(glob.glob(f"{root}/*/*/trace.jsonl")):
+        if only not in trace:
+            continue
         events = [json.loads(x) for x in open(trace) if x.strip()]
         first = next((e for e in events if e.get("type") == "provider_request"
                       and e.get("payload", {}).get("model") == teacher), None)

@@ -808,3 +808,21 @@ Measured: cutting the repeat reads from the rows removed the loop the harness no
 back to t9's level with edits taking the reads' place. The broken files t10 had cut came back with it, so t11 ties t9
 and the best is still t7cl at 29/96. Theory, untested: b1's long rows carried the repair lesson in volume (3.4M tokens
 against b2's 0.47M); more take-over sessions cut the b2 way would test whether the repair lesson returns without the loop.
+
+## 2026-12-17 - teacher replay: the lab Qwen against Mellum at b1's take-over moments
+
+Mellum is no longer served on the lab, so take-over batch b2 (`out/takeover-broken-b2.sh`, student t11, three sessions
+at once) uses the lab's `qwen3.8-flash-next-iq3_xxs`. `r1d/teacher_replay.py` checks the swap offline: for each b1
+take-over it rebuilds the Python files from the conversation the teacher was handed, gives that moment to the candidate,
+serves its reads and applies its edits, and stops at its first bash. A repair is every broken file compiling at that
+point; Mellum's recorded calls are scored the same way. One sample per moment, 86 moments that rebuilt.
+
+| At b1's moments | Mellum (recorded) | Qwen, session's mode | Qwen, thinking off |
+|---|---|---|---|
+| Thinking-on moments (47) | 30 | 10 | 22 |
+| Thinking-off moments (39) | 14 | 25 | 25 |
+| Reads before the first change | 115 (all 86) | 39 (all 86) | 2 (the 47 on) |
+
+Measured: with thinking on, Qwen reads first and stops at a test run before changing anything; with thinking off it
+repairs as often as Mellum overall (47 of 86 against 44) and almost never reads first. The score is a proxy: a teacher
+that runs the tests first to see the error is scored as failing, and the hidden grade still gates every row.
