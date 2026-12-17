@@ -788,3 +788,23 @@ Runs: `runs/2026-12-16-basic-check-t10-unchanged-read/`.
 Measured: the note roughly halves the reads but the student reads again after two notes in three, and edits don't
 rise, so the loop survives - the same result as the t5 screen on 2026-12-04. Capping reads at the harness treats the
 symptom; the next step is the data, take-over rows cut so the step after a red test is the repairing edit.
+
+## 2026-12-17 - t11: repeat reads cut from the rows, loop gone
+
+t11 is t10's mix with `data_takeover_broken_b2` in place of b1: the same take-overs with every teacher step that only
+re-read a file already in the context cut (`build_sft.py --drop-repeat-reads`), 102 rows where b1 had 310, and read-
+first rows 2 where b1 had 210. Resumed from t9; 1,472 rows, 5.6M tokens, val 0.457, marker 37/37.
+
+- **Quote probe** - docstrings 19/20 (t10 2, t9 0), nested 17/20 (t10 19), literals 17/20 (t10 20), empty and empty
+  single 20/20.
+- **Basic check 19/96 (t10 11, t9 19).** Thinking on 12 (plain 6, clauses 6), off 7 (plain 3, clauses 4; t10 0).
+- **The read loop, thinking off:** median calls 135 and 181.5 (t10 312.5 and 268.5), reads 1,520 and 2,008 (t10 6,214
+  and 6,002), median edits 45 and 58 (t10 18 and 14.5).
+- **Broken files** - sessions with a parse error in any tool result (one regex over all three, so not the counts in the
+  t9/t10 sections): off t9 20, t10 8, t11 20; on t9 24, t10 29, t11 23.
+- **Held-out OCR** - on 18/100, off 9/100 (t10 18 and 7). **create-train-3** - 0/20 both modes.
+
+Measured: cutting the repeat reads from the rows removed the loop the harness note could not, and brought thinking off
+back to t9's level with edits taking the reads' place. The broken files t10 had cut came back with it, so t11 ties t9
+and the best is still t7cl at 29/96. Theory, untested: b1's long rows carried the repair lesson in volume (3.4M tokens
+against b2's 0.47M); more take-over sessions cut the b2 way would test whether the repair lesson returns without the loop.
