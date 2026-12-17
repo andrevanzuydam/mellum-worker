@@ -831,3 +831,21 @@ b2 restarted at 09:16 with `TAKEOVER_THINKING=off` (`takeover.ts` now turns the 
 over). The first 40 minutes, run in the session's mode, are kept in `runs/2026-12-17-takeover-broken-b2-session-thinking`
 (42 sessions, 15 take-overs) and won't be built into rows. b2's rows will be built with `build_sft.py --modes off`, since a
 teacher that answered with thinking off has no thinking to teach in the on mode.
+
+## 2026-12-17 - b2: the teacher loops with thinking off, so a repeat cap
+
+b2 ran at about 36 sessions an hour, not the 63 the first 40 minutes suggested. Stopped at 12:15 after 108 sessions
+(kept in `runs/2026-12-17-takeover-broken-b2-loops`): 40 of its 53 take-over sessions passed, against 33 in 91 for b1,
+but 11 of the 53 had the teacher repeat one call 25 to 586 times, 10 of them to the 1,200 s deadline. The worst ran
+`find . -name "*.md"` 586 times; another ran one `python3 -c` split 222 times. The 11 used about 3¼ hours of slot time.
+One other session made 6 teacher requests at about 3 minutes each, a lab under load, not a pattern.
+
+Five of the looping sessions passed. Two fixes, both test-first:
+
+- **`takeover.ts`:** once the teacher has taken over, the same call a third time (`TAKEOVER_REPEAT_CAP`, default 3)
+  with no write or edit between is blocked, logged as `repeat-cap`, and the session ends.
+- **`build_sft.py`:** `teacher_loops` skips any segment where a taught call repeats three times with no write or edit
+  between (`teacher-loop-run-skipped`), a backstop for runs made without the cap.
+
+A dry build of the stopped run gave 161 rows; none came from the 5 looping passes (2 caught by the filter, 3 already
+dropped as misaligned after compaction). b2 restarted at 12:20 with the cap.

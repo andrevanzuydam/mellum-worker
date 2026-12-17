@@ -161,3 +161,32 @@ test("TAKEOVER_THINKING=off turns thinking off in the teacher's requests only", 
 	assert.deepEqual(out.chat_template_kwargs, { enable_thinking: false, preserve_thinking: true });
 	delete process.env.TAKEOVER_THINKING;
 });
+
+test("after the take-over, the teacher making the same call a third time with no change between ends the session", async () => {
+	const log = join(mkdtempSync(join(tmpdir(), "takeover-")), "takeover.jsonl");
+	process.env.TAKEOVER_LOG = log;
+	process.env.TAKEOVER_TEACHER = "lab/mellum";
+	let ended = 0;
+	const ctx = { modelRegistry: { find: () => ({ provider: "lab", id: "mellum" }) }, abort: () => {},
+		shutdown: () => { ended += 1; } };
+	const { pi, fire } = fakePi();
+	install(pi);
+	const call = (toolName, input) => fire("tool_call", { toolName, input }, ctx);
+	// before the take-over the student's repeats are not the teacher's loop
+	for (let i = 0; i < 4; i++) assert.equal(await call("bash", { command: "ls" }), undefined);
+	await fire("tool_result", { toolName: "read", input: { path: "a.py" }, isError: true,
+		content: [{ type: "text", text: "ENOENT: no such file" }] }, ctx);
+	assert.equal(ended, 0);
+	const pytest = { command: "pytest -v" };
+	assert.equal(await call("bash", pytest), undefined);
+	assert.equal(await call("bash", pytest), undefined);
+	assert.equal(await call("edit", { path: "a.py", edits: [] }), undefined); // a change: the next run is fresh
+	assert.equal(await call("bash", pytest), undefined);
+	assert.equal(await call("bash", pytest), undefined);
+	const out = await call("bash", pytest);
+	assert.equal(out.block, true);
+	assert.equal(ended, 1);
+	const lines = readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+	assert.equal(lines.at(-1).reason, "repeat-cap");
+	assert.deepEqual(lines.at(-1).input, pytest);
+});

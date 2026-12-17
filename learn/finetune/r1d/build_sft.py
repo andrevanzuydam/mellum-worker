@@ -189,6 +189,28 @@ def drop_repeat_reads(msgs, scored, failed):
             sum(1 for i in cut if msgs[i]["role"] == "assistant"))
 
 
+def teacher_loops(msgs, scored, cap=3):
+    """True when a taught step makes the same call `cap` times with no write or edit between: a loop, not work.
+
+    The b2 teacher ran one command up to 586 times in a row and some of those runs still passed; one row from such
+    a run teaches the loop, so the whole run is skipped (takeover.ts ends a live session at the same cap)."""
+    counts, taught = {}, set(scored)
+    for i, m in enumerate(msgs):
+        if m["role"] != "assistant":
+            continue
+        for name, args in _calls(m):
+            if name in ("write", "edit"):
+                counts.clear()
+                continue
+            if i not in taught:
+                continue
+            key = (name, json.dumps(args, sort_keys=True))
+            counts[key] = counts.get(key, 0) + 1
+            if counts[key] >= cap:
+                return True
+    return False
+
+
 def _bad_call(err):
     from pathology_pairs import shell_shape
     name, is_error, text = err
@@ -284,6 +306,9 @@ def main():
                 if args.teacher:
                     why["student-step-not-taught"] += len(scored) - len(teacher_steps(msgs, scored, students))
                     scored = teacher_steps(msgs, scored, students)
+                if args.teacher and teacher_loops(msgs, scored):
+                    why["teacher-loop-run-skipped"] += 1
+                    continue
                 failed = {i for i in scored if any(_bad_call(e) for e in (seg.get("errs") or {}).get(act_of[i], []))}
                 why["failed-step-skipped"] += len(failed)
                 bad_py = {i for i in scored if i not in failed and writes_bad_python(msgs[i])}

@@ -18,6 +18,10 @@
  * A failing test run is normal work and is not a mistake. `points` (TAKEOVER_POINTS, comma-separated) narrows the
  * mistake points to the ones being collected; the rest pass as normal work.
  *
+ * Once the teacher has taken over, the same call a third time (TAKEOVER_REPEAT_CAP) with no write or edit between is
+ * blocked and the session ends: the b2 teacher ran one command up to 586 times until the deadline, and such a run
+ * only burns the slot and, if it passes, teaches the loop.
+ *
  *   TAKEOVER_TEACHER=lab/mellum TAKEOVER_LOG=<run>/takeover.jsonl pi ... -e learn/finetune/r1d/takeover.ts
  */
 import { appendFileSync } from "node:fs";
@@ -90,6 +94,26 @@ export default function install(pi: any) {
 				input: event.input, teacher, switched, at: new Date().toISOString() }) + "\n");
 		}
 		return undefined;
+	});
+	const cap = Number(process.env.TAKEOVER_REPEAT_CAP ?? 3);
+	const repeats = new Map<string, number>();
+	pi.on("tool_call", (event: any, ctx: any) => {
+		if (!done) return undefined;
+		if (CHANGE_TOOLS.has(event.toolName)) {
+			repeats.clear();
+			return undefined;
+		}
+		const key = `${event.toolName} ${JSON.stringify(event.input ?? {})}`;
+		const n = (repeats.get(key) ?? 0) + 1;
+		repeats.set(key, n);
+		if (n < cap) return undefined;
+		if (log) {
+			appendFileSync(log, JSON.stringify({ reason: "repeat-cap", afterToolResults: results, toolName: event.toolName,
+				input: event.input, teacher, repeats: n, at: new Date().toISOString() }) + "\n");
+		}
+		ctx?.abort?.();
+		ctx?.shutdown?.();
+		return { block: true, reason: `The same call ${n} times with no change between: the session ends here.` };
 	});
 	// TAKEOVER_THINKING=off: the teacher answers with thinking off whatever the session's mode, once it has taken over.
 	const thinking = process.env.TAKEOVER_THINKING;

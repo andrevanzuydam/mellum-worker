@@ -170,3 +170,16 @@ def test_a_read_mixed_with_another_call_or_made_by_the_student_stays():
             {"role": "tool", "content": "x"}, {"role": "tool", "content": "red"}]
     out, scored, failed, dropped = drop_repeat_reads(msgs, [5], set())
     assert dropped == 0 and out == msgs and scored == [5]
+
+
+def test_a_run_where_the_teacher_repeats_one_call_three_times_with_no_change_between_is_a_loop():
+    from build_sft import teacher_loops
+    run = lambda: (_turn(_call("bash", command="pytest -v")), {"role": "tool", "content": "red"})  # noqa: E731
+    edit = (_turn(_call("edit", path="a.py", oldText="1", newText="2")), {"role": "tool", "content": "ok"})
+    msgs = [{"role": "user", "content": "go"}, *run(), *run(), *edit, *run(), *run()]
+    # twice, a change, twice: work, not a loop
+    assert not teacher_loops(msgs, [1, 3, 5, 7, 9])
+    msgs += [*run()]
+    assert teacher_loops(msgs, [1, 3, 5, 7, 9, 11])
+    # the student's own repeats before the take-over are not the teacher's loop
+    assert not teacher_loops(msgs, [11])
