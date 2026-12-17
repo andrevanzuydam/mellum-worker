@@ -826,3 +826,8 @@ point; Mellum's recorded calls are scored the same way. One sample per moment, 8
 Measured: with thinking on, Qwen reads first and stops at a test run before changing anything; with thinking off it
 repairs as often as Mellum overall (47 of 86 against 44) and almost never reads first. The score is a proxy: a teacher
 that runs the tests first to see the error is scored as failing, and the hidden grade still gates every row.
+
+b2 restarted at 09:16 with `TAKEOVER_THINKING=off` (`takeover.ts` now turns the teacher's thinking off once it takes
+over). The first 40 minutes, run in the session's mode, are kept in `runs/2026-12-17-takeover-broken-b2-session-thinking`
+(42 sessions, 15 take-overs) and won't be built into rows. b2's rows will be built with `build_sft.py --modes off`, since a
+teacher that answered with thinking off has no thinking to teach in the on mode.

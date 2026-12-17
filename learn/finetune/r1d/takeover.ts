@@ -91,4 +91,11 @@ export default function install(pi: any) {
 		}
 		return undefined;
 	});
+	// TAKEOVER_THINKING=off: the teacher answers with thinking off whatever the session's mode, once it has taken over.
+	const thinking = process.env.TAKEOVER_THINKING;
+	pi.on("before_provider_request", (event: any) => {
+		const payload = event?.payload;
+		if (!done || thinking !== "off" || !payload) return undefined;
+		return { ...payload, chat_template_kwargs: { ...(payload.chat_template_kwargs ?? {}), enable_thinking: false } };
+	});
 }

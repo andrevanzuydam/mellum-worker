@@ -223,6 +223,8 @@ def main():
     ap.add_argument("--drop-repeat-reads", action="store_true",
                     help="cut taught steps that only re-read files already in the context, so the step after a red "
                          "test is the repair (drop_repeat_reads)")
+    ap.add_argument("--modes", default="on,off",
+                    help="thinking modes to write each step in; off alone for a teacher that answered with thinking off")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     out = Path(args.out)
@@ -293,7 +295,8 @@ def main():
                 if args.drop_repeat_reads:
                     msgs, scored, failed, dropped = drop_repeat_reads(msgs, scored, failed)
                     why["repeat-read-cut"] += dropped
-                for ex in examples(msgs, scored, seg["payload"].get("tools"), failed, fmt=fmt):
+                for ex in examples(msgs, scored, seg["payload"].get("tools"), failed,
+                                   modes=tuple(args.modes.split(",")), fmt=fmt):
                     n = len(tok.encode(ex["prompt"] + ex["completion"], add_special_tokens=False).ids)
                     if n > args.budget:
                         why["over-budget"] += 1

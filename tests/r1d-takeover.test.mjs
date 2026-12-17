@@ -143,3 +143,21 @@ test("the extension switches to the teacher once, at the first mistake, and logs
 	assert.equal(lines[0].switched, true);
 });
 
+
+test("TAKEOVER_THINKING=off turns thinking off in the teacher's requests only", async () => {
+	process.env.TAKEOVER_LOG = "";
+	process.env.TAKEOVER_TEACHER = "lab/mellum";
+	process.env.TAKEOVER_THINKING = "off";
+	const ctx = { modelRegistry: { find: () => ({ provider: "lab", id: "mellum" }) } };
+	const { pi, fire } = fakePi();
+	install(pi);
+	const payload = { messages: [], chat_template_kwargs: { enable_thinking: true, preserve_thinking: true } };
+	assert.equal(await fire("before_provider_request", { payload }, ctx), undefined);
+	await fire("tool_result", { toolName: "read", input: { path: "a.py" }, isError: true,
+		content: [{ type: "text", text: "ENOENT: no such file" }] }, ctx);
+	await fire("tool_result", { toolName: "read", input: { path: "b.py" }, isError: true,
+		content: [{ type: "text", text: "ENOENT: no such file" }] }, ctx);
+	const out = await fire("before_provider_request", { payload }, ctx);
+	assert.deepEqual(out.chat_template_kwargs, { enable_thinking: false, preserve_thinking: true });
+	delete process.env.TAKEOVER_THINKING;
+});
