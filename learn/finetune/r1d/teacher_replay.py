@@ -15,6 +15,7 @@ import json
 import os
 import posixpath
 import sys
+import urllib.error
 import urllib.request
 
 
@@ -126,7 +127,13 @@ def live(payload, files, url, model, steps=8):
     for _ in range(steps):
         req = urllib.request.Request(url, json.dumps({**body, "messages": msgs}).encode(),
                                      {"Content-Type": "application/json"})
-        msg = json.load(urllib.request.urlopen(req, timeout=600))["choices"][0]["message"]
+        try:
+            msg = json.load(urllib.request.urlopen(req, timeout=600))["choices"][0]["message"]
+        except urllib.error.HTTPError as e:
+            # llama-server answers 500 when the model's own tool call is not JSON: in a live session that call fails
+            # too, so it ends the candidate's turn as a miss
+            calls.append(("server-error", {"message": e.read().decode(errors="ignore")[:300]}))
+            return calls
         msgs.append({k: v for k, v in msg.items() if k in ("role", "content", "reasoning_content", "tool_calls") and v})
         if not msg.get("tool_calls"):
             return calls

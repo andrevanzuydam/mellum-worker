@@ -849,3 +849,26 @@ Five of the looping sessions passed. Two fixes, both test-first:
 
 A dry build of the stopped run gave 161 rows; none came from the 5 looping passes (2 caught by the filter, 3 already
 dropped as misaligned after compaction). b2 restarted at 12:20 with the cap.
+
+## 2026-12-17 - b2 again: a busy lab, and local Mellum with thinking off as the teacher
+
+b2 restarted at 12:20 with the repeat cap. The cap fired 3 times and no session looped to the deadline, but the lab
+Qwen's two slots were held by two other conversations of about 45k and 51k tokens. A teacher request took 2 to 11
+minutes (a 15-token probe took 3 min 20 s), so b2 ran 58 sessions in four hours and take-over passes fell to 14 of 31
+(6 sessions cut off at the deadline). Stopped at 16:15; kept in `runs/2026-12-17-takeover-broken-b2-cap-busy-lab`.
+
+To get a teacher off the shared lab, the base Mellum Q4 was served on this Mac (`llama-server -np 1 -c 65536`, port
+8001) and replayed on b1's 86 broken-file moments with `REPLAY_THINKING=off`. Requests took about 4 s. A first try
+crashed on a 500: llama-server refuses a reply whose tool call is not JSON, so `teacher_replay.py` now counts that as
+the candidate's miss (test first). The full replay had no such reply.
+
+| Moments | Mellum recorded (lab, session's mode) | Qwen, thinking off | Mellum local Q4, thinking off |
+|---|---|---|---|
+| Thinking-on (47) | 30 | 22 | 13 |
+| Thinking-off (39) | 14 | 25 | 19 |
+| All 86 | 44 | 47 | 32 |
+| Reads before the first change | 115 | 2 (on 47) | 81 |
+
+Measured: Mellum with thinking off repairs least of the three and still reads first (77 of 86 first calls are a
+read). Thinking off is what made Qwen a good teacher; it doesn't do the same for Mellum. Local Mellum in the session's
+mode is not measured yet, so whether the Q4 here matches the recorded 44 is open.

@@ -32,3 +32,20 @@ def test_a_read_fills_an_unknown_file_and_a_failed_edit_is_reported():
     assert files.broken() == ["b.py"]
     assert "not found" in files.apply("edit", {"path": "b.py", "edits": [{"oldText": "zzz", "newText": "y"}]})
     assert files.read("b.py") == "x = [\n" and files.read("c.py") is None
+
+
+def test_a_call_the_server_cannot_parse_ends_the_candidates_turn_as_a_miss(monkeypatch):
+    import io
+    import urllib.error
+    import teacher_replay
+    from teacher_replay import Files, live, score
+
+    def refuse(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 500, "Internal Server Error", {},
+                                     io.BytesIO(b'{"error":{"message":"Failed to parse tool call arguments as JSON"}}'))
+    monkeypatch.setattr(teacher_replay.urllib.request, "urlopen", refuse)
+    files = Files()
+    files.text = {"a.py": "x = (\n"}
+    calls = live({"messages": [{"role": "user", "content": "go"}]}, files, "http://x", "m")
+    assert calls[0][0] == "server-error" and "parse tool call" in calls[0][1]["message"]
+    assert score(files, ["a.py"], calls)[0] is False
