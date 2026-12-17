@@ -872,3 +872,17 @@ the candidate's miss (test first). The full replay had no such reply.
 Measured: Mellum with thinking off repairs least of the three and still reads first (77 of 86 first calls are a
 read). Thinking off is what made Qwen a good teacher; it doesn't do the same for Mellum. Local Mellum in the session's
 mode is not measured yet, so whether the Q4 here matches the recorded 44 is open.
+
+Local Mellum Q4 in the session's mode (no `REPLAY_THINKING`), same 86 moments, 16:30-17:30:
+
+| Moments | Mellum recorded (lab) | Mellum local, session's mode | Mellum local, thinking off | Qwen, thinking off |
+|---|---|---|---|---|
+| Thinking-on (47) | 30 | 22 | 13 | 22 |
+| Thinking-off (39) | 14 | 19 | 19 | 25 |
+| All 86 | 44 | 41 | 32 | 47 |
+| Reads before the first change | 115 | 105 | 81 | 2 (on 47) |
+
+3 of the 86 replies were tool calls the server could not parse, counted as misses. One replay per arm at temperature
+0.6, so a gap of 3 (41 against 44, 44 against 47) is a screen, not a ranking. Local Mellum in the session's mode is
+close to the recorded lab Mellum and reads first just as much (78 of 86 first calls); thinking off costs it 9 on the
+thinking-on moments.
