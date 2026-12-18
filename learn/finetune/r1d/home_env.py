@@ -66,6 +66,20 @@ def look_summary(view):
     return " ".join(parts)
 
 
+def look_answer(view):
+    """What a reply to a look must hold: a person when one is seen, else the first object, else either that
+    nothing is there or what the camera does show (its text or its setting)."""
+    objs = [o["name"] for o in view.get("objects") or [] if (o.get("score") or 0) >= SCORE_FLOOR]
+    if "person" in objs:
+        return [["person", "someone", "somebody", "people", "man", "woman", "visitor"]]
+    if objs:
+        return [[objs[0]]]
+    shown = [t["string"] for t in view.get("text") or [] if t.get("string")]
+    shown.append((view.get("scene") or {}).get("setting", ""))
+    return [["no one", "nobody", "nothing", "empty", "no people", "noone", "anyone", "no objects"]
+            + [s for s in shown if s]]
+
+
 def _num(v):
     try:
         f = float(v)
@@ -209,7 +223,9 @@ def make_home(rng, home_id):
     for key, name in rng.sample(COVERS, rng.randint(0, 2)):
         dev[f"cover.{key}"] = {"kind": "cover", "name": name, "state": rng.choice(["open", "closed"])}
     for key, name in rng.sample(CAMERAS, rng.randint(1, 2)):
-        dev[f"camera.{key}"] = {"kind": "camera", "name": f"{name} camera", "view": _view(rng.choice(SCENES))}
+        place = "front porch" if key == "front_door" else name
+        dev[f"camera.{key}"] = {"kind": "camera", "name": f"{name} camera",
+                                "view": _view(rng.choice([sc for sc in SCENES if sc[0]["setting"] == place]))}
     return {"home_id": home_id, "devices": dev}
 
 
@@ -308,13 +324,7 @@ def _task(rng, template, home):
         gold = [("look", {"entity_id": eid})]
         summary = look_summary(d["view"])
         objs = [o["name"] for o in d["view"]["objects"] if o["score"] >= SCORE_FLOOR]
-        people = [o for o in objs if o == "person"]
-        if people:
-            answer = [["person", "someone", "somebody", "people", "man", "woman"]]
-        elif objs:
-            answer = [[objs[0]]]
-        else:
-            answer = [["no one", "nobody", "nothing", "empty", "no people", "noone", "not see anyone", "anyone"]]
+        answer = look_answer(d["view"])
         prompt = text.format(cam=d["name"].removesuffix(" camera"))
         gold_answer = (f"I can see {', '.join(objs)}." if objs else "I see no one there.") + " " + summary
     elif kind == "multi":

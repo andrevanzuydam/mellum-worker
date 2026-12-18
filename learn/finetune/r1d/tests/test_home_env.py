@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import json  # noqa: E402
 
-from home_env import Home, grade, look_summary, make_tasks, run_episode, run_gold  # noqa: E402
+from home_env import Home, grade, look_answer, look_summary, make_tasks, run_episode, run_gold  # noqa: E402
 
 MIRAGE = {"scene": {"setting": "front porch", "time_of_day": "night", "lighting": "dim"},
           "objects": [{"id": 1, "name": "person", "bbox": [1, 2, 3, 4], "score": 0.8, "mask": [1, 2],
@@ -178,3 +178,23 @@ def test_episode_stops_at_the_step_cap():
     name, args = t["gold"][0]
     ep = run_episode(t, scripted(*[call_msg("get_state", args)] * 20), max_steps=4)
     assert not ep["ok"]
+
+
+def test_a_camera_sees_a_scene_of_its_own_place():
+    for t in make_tasks(seed=5, n=300, split="train"):
+        for eid, d in t["devices"].items():
+            if d["kind"] == "camera":
+                place = eid.split(".", 1)[1].replace("_", " ")
+                assert d["view"]["scene"]["setting"] in (place, "front porch" if place == "front door" else place)
+
+
+def test_an_empty_look_passes_when_the_reply_reports_what_is_there():
+    view = {"scene": {"setting": "gate", "time_of_day": "afternoon"}, "objects": [],
+            "text": [{"string": "NO HAWKERS", "score": 0.9}]}
+    devices = {"camera.gate": {"kind": "camera", "name": "gate camera", "view": view}}
+    t = {"prompt": "What can you see on the gate camera?", "kind": "look", "goal": {}, "calls": "any",
+         "answer": look_answer(view)}
+    h = Home(devices)
+    assert grade(t, h, h, [("look", {"entity_id": "camera.gate"})], 'It reads "NO HAWKERS", it is raining.')["ok"]
+    assert grade(t, h, h, [("look", {"entity_id": "camera.gate"})], "There's nobody there.")["ok"]
+    assert not grade(t, h, h, [("look", {"entity_id": "camera.gate"})], "There's a dog.")["ok"]
