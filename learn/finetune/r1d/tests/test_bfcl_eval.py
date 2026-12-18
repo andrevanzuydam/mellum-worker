@@ -53,3 +53,11 @@ def test_a_parameter_named_type_is_a_name_not_a_keyword():
     p = openai_tools(f)[0][0]["function"]["parameters"]
     assert p["properties"]["type"] == {"type": "string", "enum": ["a", "b"]}
     assert p["properties"]["items"]["properties"]["n"]["type"] == "number"
+
+
+def test_sample_can_take_chosen_categories_with_the_same_cases():
+    from bfcl_eval import sample
+    some = sample(5, ["multiple", "irrelevance"])
+    assert {c for c, _, _ in some} == {"multiple", "irrelevance"} and len(some) == 10
+    full = [r["id"] for c, r, _ in sample(5) if c == "multiple"]
+    assert [r["id"] for c, r, _ in some if c == "multiple"] == full

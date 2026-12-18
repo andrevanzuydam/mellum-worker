@@ -116,9 +116,9 @@ def ask(url, messages, tools, thinking):
         return {"error": e.read().decode(errors="ignore")[:300]}
 
 
-def sample(per):
+def sample(per, cats=None):
     out = []
-    for c in CATS:
+    for c in cats or CATS:
         rows = [json.loads(l) for l in open(DATA / f"BFCL_v4_{c}.json")]
         ans = {}
         if "irrelevance" not in c:
@@ -134,29 +134,38 @@ def main():
     ap.add_argument("--url", default="http://127.0.0.1:8091")
     ap.add_argument("--per", type=int, default=20)
     ap.add_argument("--thinking", choices=["on", "off"], default="off")
+    ap.add_argument("--cats", default="", help="comma-separated categories; default all ten")
+    ap.add_argument("--workers", type=int, default=1, help="requests in flight; serve with as many slots")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     stats, t0 = defaultdict(lambda: [0, 0]), time.time()
-    with open(a.out, "w") as out:
-        for cat, row, truth in sample(a.per):
-            tools, names = openai_tools(row["function"])
-            msg = ask(a.url, row["question"][0], tools, a.thinking == "on")
-            calls = []
-            for tc in msg.get("tool_calls") or []:
-                try:
-                    args = json.loads(tc["function"].get("arguments") or "{}")
-                except json.JSONDecodeError:
-                    args = None
-                calls.append((tc["function"]["name"], args))
-            ok = not calls and "error" not in msg if truth is None else calls_match(calls, truth, names)
-            stats[cat][0] += ok
-            stats[cat][1] += 1
-            out.write(json.dumps({"id": row["id"], "cat": cat, "ok": ok, "calls": calls, "error": msg.get("error"),
-                                  "content": (msg.get("content") or "")[:500]}) + "\n")
+    cats = [c for c in a.cats.split(",") if c] or None
+
+    def one(item):
+        cat, row, truth = item
+        tools, names = openai_tools(row["function"])
+        msg = ask(a.url, row["question"][0], tools, a.thinking == "on")
+        calls = []
+        for tc in msg.get("tool_calls") or []:
+            try:
+                args = json.loads(tc["function"].get("arguments") or "{}")
+            except json.JSONDecodeError:
+                args = None
+            calls.append((tc["function"]["name"], args))
+        ok = not calls and "error" not in msg if truth is None else calls_match(calls, truth, names)
+        return {"id": row["id"], "cat": cat, "ok": ok, "calls": calls, "truth": truth, "names": names,
+                "error": msg.get("error"), "content": (msg.get("content") or "")[:500]}
+
+    from concurrent.futures import ThreadPoolExecutor
+    with open(a.out, "w") as out, ThreadPoolExecutor(a.workers) as pool:
+        for rec in pool.map(one, sample(a.per, cats)):
+            stats[rec["cat"]][0] += rec["ok"]
+            stats[rec["cat"]][1] += 1
+            out.write(json.dumps(rec) + "\n")
             out.flush()
     tot = sum(v[0] for v in stats.values()), sum(v[1] for v in stats.values())
     print(f"BFCL thinking {a.thinking}: {tot[0]}/{tot[1]} in {(time.time() - t0) / 60:.0f} min", flush=True)
-    for c in CATS:
+    for c in cats or CATS:
         print(f"  {c:24} {stats[c][0]}/{stats[c][1]}", flush=True)
 
 
