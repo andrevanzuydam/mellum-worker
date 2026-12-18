@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from build_sft import examples  # noqa: E402
 
 REPLY_WORDS = 80
+NEEDS_CALL = {"action", "query", "look", "multi"}
 
 
 def episode_rows(ep):
@@ -28,6 +29,9 @@ def episode_rows(ep):
         why["episode-failed"] += 1
         return [], why
     msgs = ep["messages"]
+    if ep["kind"] in NEEDS_CALL and not any(m.get("tool_calls") for m in msgs):
+        why["no-call-on-a-tool-task"] += 1
+        return [], why
     if len((msgs[-1].get("content") or "").split()) > REPLY_WORDS:
         why["reply-too-long"] += 1
         return [], why

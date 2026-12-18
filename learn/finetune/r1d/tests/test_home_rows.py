@@ -56,3 +56,10 @@ def test_an_on_episode_teaches_both_modes_with_thinking_on():
 def test_a_long_reply_drops_the_episode():
     rows, why = episode_rows(episode(reply="word " * 200))
     assert rows == [] and why["reply-too-long"] == 1
+
+
+def test_an_episode_graded_before_the_call_rule_is_dropped_when_it_made_no_call():
+    ep = episode()
+    ep["messages"] = ep["messages"][:2] + [{"role": "assistant", "content": "The kitchen light is on."}]
+    rows, why = episode_rows(ep)
+    assert rows == [] and why["no-call-on-a-tool-task"] == 1

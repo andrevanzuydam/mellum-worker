@@ -252,3 +252,19 @@ def test_episode_sends_user_content_when_a_task_carries_it():
     ask = scripted({"role": "assistant", "content": t["gold_answer"]})
     run_episode(t, ask)
     assert ask.seen[0][1]["content"] == t["user_content"]
+
+
+def test_an_action_that_was_already_done_still_needs_a_call():
+    t = next(x for x in make_tasks(seed=4, n=80, split="held") if x["kind"] == "action")
+    assert t["calls"] == "some"
+    h = Home(t["devices"])
+    for name, args in t["gold"]:
+        h.call(name, args)
+    # the house already matches the goal, but a reply with no call has not looked or acted
+    assert not grade(t, h, h, [], t["gold_answer"])["ok"]
+
+
+def test_query_look_and_multi_need_a_call_and_chat_and_missing_need_none():
+    want = {"action": "some", "query": "some", "look": "some", "multi": "some", "chat": "none", "missing": "none"}
+    for t in make_tasks(seed=6, n=300, split="train", version=2):
+        assert t["calls"] == want[t["kind"]], t["kind"]

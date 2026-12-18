@@ -151,6 +151,8 @@ def grade(task, start, end, calls, answer):
             return fail(f"repeated call {name} {args}")
     if task["calls"] == "none" and calls:
         return fail(f"called {calls[0][0]} on a task that needs no tool")
+    if task["calls"] == "some" and not calls:
+        return fail("answered without a call on a task that needs one")
     before, after = start.snapshot(), end.snapshot()
     for eid, want in task["goal"].items():
         for k, v in want.items():
@@ -331,7 +333,7 @@ def _of(devices, *kinds):
 def _task(rng, template, home):
     tid, kind, text = template
     dev = home["devices"]
-    gold, goal, answer, calls, gold_answer = [], {}, [], "any", "Done."
+    gold, goal, answer, calls, gold_answer = [], {}, [], "some", "Done."
     if kind in ("on", "off"):
         cands = _of(dev, "light", "switch", "fan")
         eid, d = rng.choice(cands)
