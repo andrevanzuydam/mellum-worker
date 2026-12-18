@@ -45,3 +45,11 @@ def test_parallel_calls_match_in_any_order_and_count_must_agree():
     assert calls_match([("play", {"artist": "Maroon 5"}), ("play", {"artist": "Taylor Swift"})], truth, names)
     assert not calls_match([("play", {"artist": "Maroon 5"})], truth, names)
     assert not calls_match([("play", {"artist": "Maroon 5"}), ("play", {"artist": "Maroon 5"})], truth, names)
+
+
+def test_a_parameter_named_type_is_a_name_not_a_keyword():
+    f = [{"name": "f", "parameters": {"type": "dict", "properties": {
+        "type": {"type": "string", "enum": ["a", "b"]}, "items": {"type": "dict", "properties": {"n": {"type": "float"}}}}}}]
+    p = openai_tools(f)[0][0]["function"]["parameters"]
+    assert p["properties"]["type"] == {"type": "string", "enum": ["a", "b"]}
+    assert p["properties"]["items"]["properties"]["n"]["type"] == "number"

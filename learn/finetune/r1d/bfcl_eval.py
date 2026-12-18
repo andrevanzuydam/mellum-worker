@@ -28,18 +28,21 @@ TYPES = {"dict": "object", "float": "number", "tuple": "array", "integer": "inte
 
 
 def _schema(p):
-    if isinstance(p, dict):
-        out = {}
-        for k, v in p.items():
-            if k == "type":
-                if v in TYPES:
-                    out[k] = TYPES[v]
-            else:
-                out[k] = _schema(v) if k in ("properties", "items", "additionalProperties") or isinstance(v, dict) else v
-        if "properties" in p:
-            out["properties"] = {k: _schema(v) for k, v in p["properties"].items()}
-        return out
-    return p
+    """BFCL's schema dialect (dict, float, tuple, any) as JSON Schema; property names are left alone."""
+    if isinstance(p, list):
+        return [_schema(x) for x in p]
+    if not isinstance(p, dict):
+        return p
+    out = {}
+    for k, v in p.items():
+        if k == "type":
+            if isinstance(v, str) and v in TYPES:
+                out[k] = TYPES[v]
+        elif k == "properties" and isinstance(v, dict):
+            out[k] = {name: _schema(sub) for name, sub in v.items()}
+        else:
+            out[k] = _schema(v) if isinstance(v, (dict, list)) and k != "enum" else v
+    return out
 
 
 def openai_tools(functions):
