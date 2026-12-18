@@ -244,3 +244,11 @@ def test_every_version_2_task_is_solved_by_its_gold_calls():
         for t in make_tasks(seed=8, n=300, split=split, version=2):
             r = run_gold(t)
             assert r["ok"], (t["prompt"], r["why"])
+
+
+def test_episode_sends_user_content_when_a_task_carries_it():
+    t = dict(next(x for x in make_tasks(seed=4, n=50, split="train") if x["kind"] == "chat"))
+    t["user_content"] = [{"type": "input_audio", "input_audio": {"data": "UklGRg==", "format": "wav"}}]
+    ask = scripted({"role": "assistant", "content": t["gold_answer"]})
+    run_episode(t, ask)
+    assert ask.seen[0][1]["content"] == t["user_content"]

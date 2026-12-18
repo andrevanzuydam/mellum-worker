@@ -432,7 +432,8 @@ def run_episode(task, ask, max_steps=6):
     """Drive one task: ask(messages, tools) returns an assistant message (or {"error": ...}); tool calls run in a
     fresh Home until a reply comes back with none, then the episode is graded."""
     start, home = Home(task["devices"]), Home(task["devices"])
-    messages = [{"role": "system", "content": task["system"]}, {"role": "user", "content": task["prompt"]}]
+    messages = [{"role": "system", "content": task["system"]},
+                {"role": "user", "content": task.get("user_content", task["prompt"])}]
     calls = []
     for _ in range(max_steps):
         msg = ask(messages, task["tools"])

@@ -8,6 +8,9 @@ median wall and steps.
         --thinking off --out learn/finetune/out/home-held-t12-off.jsonl
 """
 import argparse
+import base64
+import hashlib
+import subprocess
 import json
 import statistics
 import sys
@@ -19,6 +22,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from home_env import make_tasks, run_episode  # noqa: E402
+
+
+AUDIO_DIR = Path(__file__).parent.parent / "out" / "home-audio"
+
+
+def spoken(text):
+    """The request as 16 kHz mono WAV, spoken by macOS `say` and cached by its text."""
+    AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    f = AUDIO_DIR / (hashlib.sha1(text.encode()).hexdigest()[:16] + ".wav")
+    if not f.exists():
+        subprocess.run(["say", "-o", str(f), "--data-format=LEI16@16000", text], check=True)
+    return f.read_bytes()
 
 
 def asker(url, thinking, model, max_tokens):
@@ -44,6 +59,8 @@ def main():
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--n", type=int, default=60)
     p.add_argument("--version", type=int, default=1, help="task set: 1 hand scenes, 2 adds real photos")
+    p.add_argument("--audio", action="store_true",
+                   help="send each request as speech (macOS say, 16 kHz WAV) instead of text")
     p.add_argument("--skip", type=int, default=0, help="start at this task, to resume a collection")
     p.add_argument("--thinking", choices=["on", "off"], default="off")
     p.add_argument("--model", default="")
@@ -63,7 +80,7 @@ def main():
             steps.append(sum(m["role"] == "assistant" for m in ep["messages"]))
             stats[t["kind"]][0] += ep["ok"]
             stats[t["kind"]][1] += 1
-            out.write(json.dumps({"i": i, "split": a.split, "seed": a.seed, "version": a.version, "thinking": a.thinking,
+            out.write(json.dumps({"i": i, "split": a.split, "seed": a.seed, "version": a.version, "thinking": a.thinking, "audio": a.audio,
                                   "kind": t["kind"], "template": t["template"], "prompt": t["prompt"],
                                   "ok": ep["ok"], "why": ep["why"], "calls": ep["calls"], "wall": round(wall, 2),
                                   "messages": ep["messages"], "tools": t["tools"]}) + "\n")
