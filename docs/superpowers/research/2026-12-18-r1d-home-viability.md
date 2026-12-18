@@ -38,3 +38,32 @@ looser rule than the probe's, so 12/30 is an upper bound.
 Measured: t11 answers simple questions quickly with thinking off, and does not use offered home tools with thinking
 off. Theory, until a batch runs: take-over rows on home tasks (a teacher calling the home tools, as in b3) would move
 the thinking-off reflex from the coding tools to whatever tools a session offers.
+
+## 2026-12-18 - vision through Mirage, and a simulated home to teach on
+
+**Vision.** Mirage (Cactus Compute, `cactus-compute` 4.3.1, Apache 2.0, about 22 MB) runs locally on the M3 Max: about a
+second to load, 0.4 to 4 s to describe a photo (median 1.2 s), 0.12 to 0.17 s to fill a fixed form. Telemetry goes off
+with `CACTUS_TELEMETRY=0`. The package fetches a prebuilt engine for Linux on 64-bit ARM, so a Pi on a 64-bit OS is
+covered in code; not run on a Pi. On 34 labelled Wikimedia home photos (`learn/finetune/r1d/home_photos/`), describe
+found people 5/5 (2 false alarms in 29), vehicles 5/5 (1 in 29), animals 2/5, night 3/3 (1 in 31). The forms missed
+both people and every vehicle, so the student's `look` tool returns a text summary of describe, not a form.
+
+**The design.** Vision and voice stay outside the 1.5B as tools: Mirage behind `look(camera)`, Whistle (same package)
+turning speech into the user's message. The student learns which tool to call and to answer from what comes back.
+Fusing image features into r1d is a theory with a much higher GPU cost and no paired data; not tried.
+
+**The simulated home** (`r1d/home_env.py`, `home_run.py`, `home_rows.py`): random houses with lights, fans, heaters,
+sensors, switches, locks, covers and cameras; six kinds of task (action, query, look, all-lights, missing device,
+chat); train and held splits that never share a house or a phrasing. The grader judges the end state, unasked changes,
+a call repeated three times, and the reply. Version 2 puts a real photo's Mirage output behind half the cameras, with
+every fourth photo held out.
+
+**Baseline, held version 1, 60 tasks:** t12 thinking off 4/60, median 6 steps (it uses the home tools now, but keeps
+calling after the job is done and never answers). Thinking on, t11: running.
+
+**Teacher pilot** (local Mellum Q4, train split, 40 tasks): thinking off 38/40 (both misses called a tool on a device
+that doesn't exist), thinking on 40/40, median 2 steps. A dry-run row build: 215 rows, no errored steps.
+
+**Next:** batch 1 (600 version 2 tasks per mode), then h1 from t11 on the home rows plus a coding mix (b3 left out,
+since t12 dropped docstrings from 19/20 to 2/20). Theory until h1 is measured: home rows move the held score well past
+4/60 without losing the coding checks.
