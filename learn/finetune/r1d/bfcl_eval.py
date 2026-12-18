@@ -1,7 +1,7 @@
 """BFCL (Berkeley Function Calling Leaderboard) single-turn check, held out from all our training.
 
 Ten categories from BFCL v4 (gorilla repo, commit in out/bfcl/COMMIT): simple_python, multiple, parallel,
-parallel_multiple, irrelevance and their live_ versions. A fixed sample per category (PER, seed 0) is sent once to a
+parallel_multiple, irrelevance and their live_ versions. A fixed sample per category (--per, default 20, seed 0) is sent once to a
 served model with its functions as tools; the reply's calls are checked the AST way, in a simplified form of BFCL's
 own checker: same number of calls, each matched (any order) to a ground-truth call by name, with every parameter in
 its allowed values, no unknown parameter, and an optional one left out only where "" is allowed. Strings compare
@@ -103,7 +103,7 @@ def calls_match(calls, truths, names):
 
 
 def ask(url, messages, tools, thinking):
-    body = {"messages": messages, "tools": tools, "temperature": 0.6, "top_p": 0.95, "max_tokens": 4096,
+    body = {"messages": messages, "tools": tools, "temperature": 0.6, "top_p": 0.95, "max_tokens": 2048,
             "chat_template_kwargs": {"enable_thinking": thinking}}
     req = urllib.request.Request(url.rstrip("/") + "/v1/chat/completions", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
@@ -129,7 +129,7 @@ def sample(per):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://127.0.0.1:8091")
-    ap.add_argument("--per", type=int, default=40)
+    ap.add_argument("--per", type=int, default=20)
     ap.add_argument("--thinking", choices=["on", "off"], default="off")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
@@ -150,6 +150,7 @@ def main():
             stats[cat][1] += 1
             out.write(json.dumps({"id": row["id"], "cat": cat, "ok": ok, "calls": calls, "error": msg.get("error"),
                                   "content": (msg.get("content") or "")[:500]}) + "\n")
+            out.flush()
     tot = sum(v[0] for v in stats.values()), sum(v[1] for v in stats.values())
     print(f"BFCL thinking {a.thinking}: {tot[0]}/{tot[1]} in {(time.time() - t0) / 60:.0f} min", flush=True)
     for c in CATS:
