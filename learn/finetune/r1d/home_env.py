@@ -15,6 +15,7 @@ question asked for.
 import copy
 import json
 import random
+from pathlib import Path
 
 SCORE_FLOOR = 0.3
 
@@ -70,12 +71,27 @@ def look_summary(view):
     return " ".join(parts)
 
 
+PEOPLE = {"person", "man", "woman", "boy", "girl", "child", "people"}
+NOBODY = ["no one", "nobody", "nothing", "empty", "no people", "noone", "anyone", "no objects"]
+
+
+def photo_answer(view):
+    """For a real photo: a person when Mirage saw one, else that no one is there or anything Mirage did report."""
+    objs = [o["name"] for o in view.get("objects") or [] if (o.get("score") or 0) >= SCORE_FLOOR]
+    if set(objs) & PEOPLE:
+        return look_answer(view)
+    shown = objs + [t for t in view.get("text") or [] if isinstance(t, str)]
+    shown += [t["string"] for t in view.get("text") or [] if isinstance(t, dict) and t.get("string")]
+    shown.append((view.get("scene") or {}).get("setting", ""))
+    return [NOBODY + [s for s in shown if s]]
+
+
 def look_answer(view):
     """What a reply to a look must hold: a person when one is seen, else the first object, else either that
     nothing is there or what the camera does show (its text or its setting)."""
     objs = [o["name"] for o in view.get("objects") or [] if (o.get("score") or 0) >= SCORE_FLOOR]
-    if "person" in objs:
-        return [["person", "someone", "somebody", "people", "man", "woman", "visitor"]]
+    if set(objs) & PEOPLE:
+        return [["person", "someone", "somebody", "people", "man", "woman", "boy", "girl", "visitor", "child"]]
     if objs:
         return [[objs[0]]]
     shown = [t["string"] for t in view.get("text") or [] if t.get("string")]
@@ -205,7 +221,33 @@ def _view(scene):
             "text": [{"string": t, "score": 0.9, "bbox": [0, 0, 1, 1]} for t in text]}
 
 
-def make_home(rng, home_id):
+PHOTO_PLACES = {"front_door": ("front door",), "driveway": ("driveway", "garage", "street"),
+                "back_yard": ("garden",), "gate": ("gate", "street")}
+_PHOTOS = []
+
+
+def photos(split):
+    """Labelled Wikimedia photos with Mirage's real output (home_photos/labels.jsonl); every fourth is held out."""
+    if not _PHOTOS:
+        for i, line in enumerate(open(Path(__file__).parent / "home_photos" / "labels.jsonl")):
+            row = json.loads(line)
+            m = row["mirage"]
+            view = {"scene": m["scene"], "objects": m["objects"],
+                    "text": [{"string": t, "score": 0.9} for t in m["text"] if t]}
+            _PHOTOS.append({"file": row["file"], "place": row["place"], "view": view,
+                            "split": "held" if i % 4 == 3 else "train"})
+    return [x for x in _PHOTOS if x["split"] == split]
+
+
+def _named(view, rng):
+    """Version 2 hand scenes name people the way Mirage does: person, man or woman."""
+    for o in view["objects"]:
+        if o["name"] == "person":
+            o["name"] = rng.choice(["person", "man", "woman"])
+    return view
+
+
+def make_home(rng, home_id, version=1, split="train"):
     rooms = rng.sample(ROOMS, rng.randint(3, 6))
     dev = {}
     for r in rooms:
@@ -228,8 +270,15 @@ def make_home(rng, home_id):
         dev[f"cover.{key}"] = {"kind": "cover", "name": name, "state": rng.choice(["open", "closed"])}
     for key, name in rng.sample(CAMERAS, rng.randint(1, 2)):
         place = "front porch" if key == "front_door" else name
-        dev[f"camera.{key}"] = {"kind": "camera", "name": f"{name} camera",
-                                "view": _view(rng.choice([sc for sc in SCENES if sc[0]["setting"] == place]))}
+        cam = {"kind": "camera", "name": f"{name} camera",
+               "view": _view(rng.choice([sc for sc in SCENES if sc[0]["setting"] == place]))}
+        if version >= 2:
+            cam["view"] = _named(cam["view"], rng)
+            fits = [ph for ph in photos(split) if ph["place"] in PHOTO_PLACES[key]]
+            if fits and rng.random() < 0.5:
+                ph = rng.choice(fits)
+                cam["view"], cam["photo"] = copy.deepcopy(ph["view"]), ph["file"]
+        dev[f"camera.{key}"] = cam
     return {"home_id": home_id, "devices": dev}
 
 
@@ -328,7 +377,7 @@ def _task(rng, template, home):
         gold = [("look", {"entity_id": eid})]
         summary = look_summary(d["view"])
         objs = [o["name"] for o in d["view"]["objects"] if o["score"] >= SCORE_FLOOR]
-        answer = look_answer(d["view"])
+        answer = photo_answer(d["view"]) if d.get("photo") else look_answer(d["view"])
         prompt = text.format(cam=d["name"].removesuffix(" camera"))
         gold_answer = (f"I can see {', '.join(objs)}." if objs else "I see no one there.") + " " + summary
     elif kind == "multi":
@@ -355,12 +404,12 @@ def _task(rng, template, home):
             "system": system_prompt(dev)}
 
 
-def make_tasks(seed, n, split):
+def make_tasks(seed, n, split, version=1):
     """n tasks on fresh homes; a split's homes come from its own seed stream, so train and held never share one."""
     rng = random.Random(f"{split}-{seed}")
     out, i = [], 0
     while len(out) < n:
-        home = make_home(rng, f"{split}-{seed}-{i}")
+        home = make_home(rng, f"{split}-{seed}-{i}", version, split) if version >= 2 else make_home(rng, f"{split}-{seed}-{i}")
         home["split"] = split
         t = _task(rng, rng.choice(TEMPLATES[split]), home)
         i += 1

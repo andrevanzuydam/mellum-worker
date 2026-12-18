@@ -43,6 +43,7 @@ def main():
     p.add_argument("--split", default="held")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--n", type=int, default=60)
+    p.add_argument("--version", type=int, default=1, help="task set: 1 hand scenes, 2 adds real photos")
     p.add_argument("--skip", type=int, default=0, help="start at this task, to resume a collection")
     p.add_argument("--thinking", choices=["on", "off"], default="off")
     p.add_argument("--model", default="")
@@ -50,7 +51,7 @@ def main():
     p.add_argument("--out", required=True)
     a = p.parse_args()
     ask = asker(a.url, a.thinking == "on", a.model, a.max_tokens)
-    tasks = make_tasks(a.seed, a.n, a.split)[a.skip:]
+    tasks = make_tasks(a.seed, a.n, a.split, a.version)[a.skip:]
     stats = defaultdict(lambda: [0, 0])
     walls, steps = [], []
     with open(a.out, "a") as out:
@@ -62,7 +63,7 @@ def main():
             steps.append(sum(m["role"] == "assistant" for m in ep["messages"]))
             stats[t["kind"]][0] += ep["ok"]
             stats[t["kind"]][1] += 1
-            out.write(json.dumps({"i": i, "split": a.split, "seed": a.seed, "thinking": a.thinking,
+            out.write(json.dumps({"i": i, "split": a.split, "seed": a.seed, "version": a.version, "thinking": a.thinking,
                                   "kind": t["kind"], "template": t["template"], "prompt": t["prompt"],
                                   "ok": ep["ok"], "why": ep["why"], "calls": ep["calls"], "wall": round(wall, 2),
                                   "messages": ep["messages"], "tools": t["tools"]}) + "\n")

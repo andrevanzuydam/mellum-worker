@@ -207,3 +207,40 @@ def test_look_summary_counts_repeated_objects():
                                      {"name": "car", "score": 0.6}]}
     s = look_summary(view)
     assert "tree x3 (left, right)" in s and "car" in s and s.count("tree") == 1
+
+
+def test_version_1_tasks_are_unchanged_by_version_2():
+    a = make_tasks(seed=9, n=80, split="held")
+    b = make_tasks(seed=9, n=80, split="held", version=1)
+    assert [t["prompt"] for t in a] == [t["prompt"] for t in b]
+    assert [t["devices"] for t in a] == [t["devices"] for t in b]
+
+
+def cameras(tasks):
+    return [d for t in tasks for d in t["devices"].values() if d["kind"] == "camera"]
+
+
+def test_version_2_cameras_show_real_photos_and_keep_the_photo_split():
+    tr, held = make_tasks(seed=9, n=300, split="train", version=2), make_tasks(seed=9, n=300, split="held", version=2)
+    ptr = {d["photo"] for d in cameras(tr) if d.get("photo")}
+    pheld = {d["photo"] for d in cameras(held) if d.get("photo")}
+    assert ptr and pheld and ptr.isdisjoint(pheld)
+    assert any(not d.get("photo") for d in cameras(tr))  # hand scenes stay in the mix
+
+
+def test_version_2_scenes_name_people_as_mirage_does():
+    names = {o["name"] for d in cameras(make_tasks(seed=9, n=400, split="train", version=2))
+             for o in d["view"]["objects"]}
+    assert {"man", "woman"} <= names
+
+
+def test_a_look_at_a_man_wants_a_person_in_the_reply():
+    view = {"scene": {}, "objects": [{"name": "man", "score": 0.5}], "text": []}
+    assert "man" in look_answer(view)[0] and "someone" in look_answer(view)[0]
+
+
+def test_every_version_2_task_is_solved_by_its_gold_calls():
+    for split in ("train", "held"):
+        for t in make_tasks(seed=8, n=300, split=split, version=2):
+            r = run_gold(t)
+            assert r["ok"], (t["prompt"], r["why"])
