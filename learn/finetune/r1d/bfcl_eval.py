@@ -116,7 +116,7 @@ def ask(url, messages, tools, thinking):
         return {"error": e.read().decode(errors="ignore")[:300]}
 
 
-def sample(per, cats=None):
+def sample(per, cats=None, seed=0):
     out = []
     for c in cats or CATS:
         rows = [json.loads(l) for l in open(DATA / f"BFCL_v4_{c}.json")]
@@ -124,7 +124,7 @@ def sample(per, cats=None):
         if "irrelevance" not in c:
             ans = {json.loads(l)["id"]: json.loads(l)["ground_truth"]
                    for l in open(DATA / "possible_answer" / f"BFCL_v4_{c}.json")}
-        rows = random.Random(0).sample(rows, min(per, len(rows)))
+        rows = random.Random(seed).sample(rows, min(per, len(rows)))
         out += [(c, r, ans.get(r["id"])) for r in rows]
     return out
 
@@ -134,6 +134,7 @@ def main():
     ap.add_argument("--url", default="http://127.0.0.1:8091")
     ap.add_argument("--per", type=int, default=20)
     ap.add_argument("--thinking", choices=["on", "off"], default="off")
+    ap.add_argument("--seed", type=int, default=0, help="sample seed; 0 is the development sample")
     ap.add_argument("--cats", default="", help="comma-separated categories; default all ten")
     ap.add_argument("--workers", type=int, default=1, help="requests in flight; serve with as many slots")
     ap.add_argument("--out", required=True)
@@ -158,7 +159,7 @@ def main():
 
     from concurrent.futures import ThreadPoolExecutor
     with open(a.out, "w") as out, ThreadPoolExecutor(a.workers) as pool:
-        for rec in pool.map(one, sample(a.per, cats)):
+        for rec in pool.map(one, sample(a.per, cats, a.seed)):
             stats[rec["cat"]][0] += rec["ok"]
             stats[rec["cat"]][1] += 1
             out.write(json.dumps(rec) + "\n")

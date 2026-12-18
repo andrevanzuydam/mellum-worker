@@ -61,3 +61,10 @@ def test_sample_can_take_chosen_categories_with_the_same_cases():
     assert {c for c, _, _ in some} == {"multiple", "irrelevance"} and len(some) == 10
     full = [r["id"] for c, r, _ in sample(5) if c == "multiple"]
     assert [r["id"] for c, r, _ in some if c == "multiple"] == full
+
+
+def test_a_seed_draws_a_different_sample_of_the_same_categories():
+    from bfcl_eval import sample
+    a = [r["id"] for _, r, _ in sample(10, ["multiple"])]
+    b = [r["id"] for _, r, _ in sample(10, ["multiple"], seed=1)]
+    assert len(b) == 10 and a != b and len(set(a) & set(b)) < 5
