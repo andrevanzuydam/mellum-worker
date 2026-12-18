@@ -886,3 +886,21 @@ Local Mellum Q4 in the session's mode (no `REPLAY_THINKING`), same 86 moments, 1
 0.6, so a gap of 3 (41 against 44, 44 against 47) is a screen, not a ranking. Local Mellum in the session's mode is
 close to the recorded lab Mellum and reads first just as much (78 of 86 first calls); thinking off costs it 9 on the
 thinking-on moments.
+
+## 2026-12-18 - b2 on local Mellum, and the b3 rows
+
+b2 ran from 2026-12-17 19:02 to 2026-12-18 08:25 with local Mellum Q4 (llama.cpp :8001, one slot) as the teacher in
+the session's mode and the repeat cap at 3: 360 sessions, about 25 an hour against the busy lab's 15.
+
+| Wave | Take-overs passed | Student alone passed | Repeat cap | Deadline |
+|---|---|---|---|---|
+| Thinking on (180) | 48 of 95 | 10 of 85 | 6 | 14 |
+| Thinking off (180) | 28 of 103 | 23 of 77 | 65 | 16 |
+
+Measured: with thinking off, Mellum repeats itself far more (65 caps against 6) and its take-overs pass about half as
+often, the same direction as the thinking-off replay (32 of 86 against 41). Failing sessions took 13.6 of the 18.7
+session-hours in the thinking-on wave and 14.3 of 16.7 in the thinking-off wave.
+
+The passing take-overs built into `r1d/data_takeover_broken_b3`: 476 rows (train 426, valid 50, 2.4M tokens), with
+repeat reads cut (115 steps). First call per row: bash 194, edit 146, text only 62, write 46, read 16, scaffold 12.
+No passing run was skipped as a loop. See the folder's SOURCE.md.
