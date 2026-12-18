@@ -53,12 +53,16 @@ def look_summary(view):
     parts = []
     if scene:
         parts.append("Scene: " + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in scene.items()) + ".")
-    names = []
+    groups = {}
     for o in view.get("objects") or []:
         if (o.get("score") or 0) < SCORE_FLOOR or o.get("name") == "text":
             continue
-        where = f" ({o['position']})" if o.get("position") else ""
-        names.append(o["name"] + where)
+        g = groups.setdefault(o["name"], [0, []])
+        g[0] += 1
+        if o.get("position") and o["position"] not in g[1]:
+            g[1].append(o["position"])
+    names = [name + (f" x{n}" if n > 1 else "") + (f" ({', '.join(pos)})" if pos else "")
+             for name, (n, pos) in groups.items()]
     parts.append("Objects: " + (", ".join(names) if names else "none") + ".")
     text = [t["string"] for t in view.get("text") or [] if (t.get("score") or 1) >= SCORE_FLOOR and t.get("string")]
     if text:

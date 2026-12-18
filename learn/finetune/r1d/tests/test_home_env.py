@@ -198,3 +198,12 @@ def test_an_empty_look_passes_when_the_reply_reports_what_is_there():
     assert grade(t, h, h, [("look", {"entity_id": "camera.gate"})], 'It reads "NO HAWKERS", it is raining.')["ok"]
     assert grade(t, h, h, [("look", {"entity_id": "camera.gate"})], "There's nobody there.")["ok"]
     assert not grade(t, h, h, [("look", {"entity_id": "camera.gate"})], "There's a dog.")["ok"]
+
+
+def test_look_summary_counts_repeated_objects():
+    view = {"scene": {}, "objects": [{"name": "tree", "score": 0.4, "position": "left"},
+                                     {"name": "tree", "score": 0.5, "position": "left"},
+                                     {"name": "tree", "score": 0.6, "position": "right"},
+                                     {"name": "car", "score": 0.6}]}
+    s = look_summary(view)
+    assert "tree x3 (left, right)" in s and "car" in s and s.count("tree") == 1
