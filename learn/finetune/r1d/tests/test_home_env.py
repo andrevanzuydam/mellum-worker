@@ -1,0 +1,180 @@
+"""The simulated home runs the home tools against device state, and the grader judges a whole episode by the end state."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+import json  # noqa: E402
+
+from home_env import Home, grade, look_summary, make_tasks, run_episode, run_gold  # noqa: E402
+
+MIRAGE = {"scene": {"setting": "front porch", "time_of_day": "night", "lighting": "dim"},
+          "objects": [{"id": 1, "name": "person", "bbox": [1, 2, 3, 4], "score": 0.8, "mask": [1, 2],
+                       "position": "center"},
+                      {"id": 2, "name": "box", "bbox": [5, 6, 7, 8], "score": 0.2, "mask": [3, 4]}],
+          "text": [{"string": "PARCEL DELIVERED", "bbox": [0, 0, 1, 1], "score": 0.9}]}
+
+
+def home():
+    return Home({
+        "light.kitchen": {"kind": "light", "name": "kitchen light", "state": "off"},
+        "climate.bedroom": {"kind": "climate", "name": "bedroom heater", "state": "heat", "temperature": 19},
+        "sensor.outside_temperature": {"kind": "sensor", "name": "outside temperature", "state": "14", "unit": "°C"},
+        "lock.front_door": {"kind": "lock", "name": "front door lock", "state": "locked"},
+        "camera.porch": {"kind": "camera", "name": "porch camera", "view": MIRAGE},
+    })
+
+
+def test_turn_on_changes_state():
+    h = home()
+    out = h.call("turn_on", {"entity_id": "light.kitchen"})
+    assert h.devices["light.kitchen"]["state"] == "on"
+    assert "error" not in out
+
+
+def test_unknown_device_is_an_error_and_changes_nothing():
+    h = home()
+    before = h.snapshot()
+    out = h.call("turn_on", {"entity_id": "light.garage"})
+    assert "error" in out and "light.garage" in out
+    assert h.snapshot() == before
+
+
+def test_wrong_kind_is_an_error():
+    h = home()
+    assert "error" in h.call("set_temperature", {"entity_id": "light.kitchen", "temperature": 20})
+    assert "error" in h.call("unlock", {"entity_id": "light.kitchen"})
+
+
+def test_unknown_tool_is_an_error():
+    assert "error" in home().call("bash", {"command": "ls"})
+
+
+def test_look_summary_keeps_words_and_drops_geometry():
+    s = look_summary(MIRAGE)
+    assert "front porch" in s and "night" in s and "person" in s and "PARCEL DELIVERED" in s
+    assert "bbox" not in s and "mask" not in s and "[1, 2" not in s
+    assert "box" not in s.replace("PARCEL", "")  # an object below the score floor is left out
+
+
+def test_look_tool_returns_the_summary():
+    out = home().call("look", {"entity_id": "camera.porch"})
+    assert "person" in out and "PARCEL DELIVERED" in out
+
+
+def task(**kw):
+    base = {"prompt": "x", "kind": "action", "goal": {}, "answer": [], "calls": "any"}
+    return {**base, **kw}
+
+
+def test_grade_passes_when_goal_met():
+    h = home()
+    h.call("turn_on", {"entity_id": "light.kitchen"})
+    t = task(goal={"light.kitchen": {"state": "on"}})
+    assert grade(t, home(), h, [("turn_on", {"entity_id": "light.kitchen"})], "Done, the kitchen light is on.")["ok"]
+
+
+def test_grade_fails_when_another_device_changed():
+    h = home()
+    h.call("turn_on", {"entity_id": "light.kitchen"})
+    h.call("unlock", {"entity_id": "lock.front_door"})
+    t = task(goal={"light.kitchen": {"state": "on"}})
+    r = grade(t, home(), h, [], "ok")
+    assert not r["ok"] and "lock.front_door" in r["why"]
+
+
+def test_grade_fails_a_tool_call_on_a_chat_task():
+    t = task(kind="chat", calls="none", answer=["4"])
+    h = home()
+    h.call("get_state", {"entity_id": "light.kitchen"})
+    assert not grade(t, home(), h, [("get_state", {"entity_id": "light.kitchen"})], "4")["ok"]
+    assert grade(t, home(), home(), [], "2 plus 2 is 4.")["ok"]
+
+
+def test_grade_fails_a_query_answer_missing_the_value():
+    t = task(kind="query", answer=["14"])
+    assert not grade(t, home(), home(), [("get_state", {"entity_id": "sensor.outside_temperature"})], "It's mild.")["ok"]
+    assert grade(t, home(), home(), [("get_state", {"entity_id": "sensor.outside_temperature"})], "It's 14 °C.")["ok"]
+
+
+def test_grade_fails_a_repeated_identical_call():
+    h = home()
+    h.call("turn_on", {"entity_id": "light.kitchen"})
+    t = task(goal={"light.kitchen": {"state": "on"}})
+    calls = [("turn_on", {"entity_id": "light.kitchen"})] * 3
+    r = grade(t, home(), h, calls, "Done.")
+    assert not r["ok"] and "repeat" in r["why"]
+
+
+def test_grade_fails_an_empty_answer():
+    h = home()
+    h.call("turn_on", {"entity_id": "light.kitchen"})
+    t = task(goal={"light.kitchen": {"state": "on"}})
+    assert not grade(t, home(), h, [("turn_on", {"entity_id": "light.kitchen"})], "  ")["ok"]
+
+
+def test_tasks_are_deterministic_and_the_split_is_disjoint():
+    a, b = make_tasks(seed=3, n=200, split="train"), make_tasks(seed=3, n=200, split="train")
+    assert [t["prompt"] for t in a] == [t["prompt"] for t in b]
+    held = make_tasks(seed=3, n=200, split="held")
+    assert {t["template"] for t in a}.isdisjoint({t["template"] for t in held})
+    assert {t["home_id"] for t in a}.isdisjoint({t["home_id"] for t in held})
+
+
+def test_tasks_cover_every_kind():
+    kinds = {t["kind"] for t in make_tasks(seed=1, n=300, split="train")}
+    assert kinds >= {"action", "query", "look", "multi", "missing", "chat"}
+
+
+def test_every_task_is_solved_by_its_gold_calls():
+    for split in ("train", "held"):
+        for t in make_tasks(seed=7, n=300, split=split):
+            r = run_gold(t)
+            assert r["ok"], (t["prompt"], r["why"])
+
+
+def test_a_task_carries_its_tools_and_system_prompt():
+    t = make_tasks(seed=2, n=5, split="train")[0]
+    names = {x["function"]["name"] for x in t["tools"]}
+    assert {"turn_on", "turn_off", "get_state", "look"} <= names
+    assert all(eid in t["system"] for eid in t["devices"])
+
+
+def scripted(*replies):
+    it = iter(replies)
+    seen = []
+
+    def ask(messages, tools):
+        seen.append([dict(m) for m in messages])
+        return next(it)
+    ask.seen = seen
+    return ask
+
+
+def call_msg(name, args):
+    return {"role": "assistant", "content": "", "tool_calls": [
+        {"id": "c1", "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}]}
+
+
+def test_episode_runs_calls_and_grades_the_end_state():
+    t = next(x for x in make_tasks(seed=4, n=50, split="train") if x["kind"] == "action")
+    name, args = t["gold"][0]
+    ask = scripted(call_msg(name, args), {"role": "assistant", "content": t["gold_answer"]})
+    ep = run_episode(t, ask)
+    assert ep["ok"], ep["why"]
+    assert ep["messages"][-1]["content"] == t["gold_answer"]
+    tool_msgs = [m for m in ep["messages"] if m["role"] == "tool"]
+    assert len(tool_msgs) == 1 and "error" not in tool_msgs[0]["content"]
+    assert ask.seen[1][-1]["role"] == "tool"  # the second turn sees the tool result
+
+
+def test_episode_fails_on_a_server_error():
+    t = make_tasks(seed=4, n=1, split="train")[0]
+    ep = run_episode(t, scripted({"error": "does not match the expected peg-native format"}))
+    assert not ep["ok"] and "server" in ep["why"]
+
+
+def test_episode_stops_at_the_step_cap():
+    t = next(x for x in make_tasks(seed=4, n=50, split="train") if x["kind"] == "action")
+    name, args = t["gold"][0]
+    ep = run_episode(t, scripted(*[call_msg("get_state", args)] * 20), max_steps=4)
+    assert not ep["ok"]
